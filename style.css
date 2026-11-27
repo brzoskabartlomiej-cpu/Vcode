@@ -1,0 +1,231 @@
+/* ==========================================================================
+   VCODE IDE - GŁÓWNY ARKUSZ STYLÓW (style.css)
+   Obsługa motywów, czytelności, personalizacji i układu VS Code
+   ========================================================================== */
+
+:root {
+  /* Domyślny motyw: VS Code Dark+ */
+  --bg-editor: #1e1e1e;
+  --bg-sidebar: #252526;
+  --bg-activity: #333333;
+  --bg-panel: #181818;
+  --bg-tabs: #2d2d2d;
+  --bg-input: #3c3c3c;
+  --bg-hover: #2a2d2e;
+
+  /* Tekst i czytelność */
+  --text-main: #e4e4e4;
+  --text-muted: #9da5b4;
+  --text-bright: #ffffff;
+
+  /* Akcenty i obramowania (zmieniane dynamicznie w personalizacji) */
+  --accent: #007acc;
+  --accent-hover: #1f8ad2;
+  --border: #3c3c3c;
+  --selection: rgba(38, 79, 120, 0.75);
+
+  /* Personalizacja typografii edytora */
+  --editor-font: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+  --ui-font: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --editor-font-size: 15px;
+  --editor-line-height: 1.65;
+  --cursor-color: #00e5ff;
+  --cursor-width: 2px;
+}
+
+/* ==========================================================================
+   2. PRESETY MOTYWÓW (Personalizacja)
+   ========================================================================== */
+
+/* Wysoki Kontrast (Maksymalna czytelność) */
+[data-theme="high-contrast"] {
+  --bg-editor: #000000;
+  --bg-sidebar: #0a0a0a;
+  --bg-activity: #000000;
+  --bg-panel: #050505;
+  --bg-tabs: #141414;
+  --text-main: #ffffff;
+  --text-muted: #d4d4d4;
+  --accent: #ffcc00;
+  --border: #6fc3df;
+  --selection: rgba(255, 204, 0, 0.35);
+}
+
+/* Dracula Pro */
+[data-theme="dracula"] {
+  --bg-editor: #282a36;
+  --bg-sidebar: #21222c;
+  --bg-activity: #191a21;
+  --bg-panel: #1e1f29;
+  --bg-tabs: #21222c;
+  --text-main: #f8f8f2;
+  --text-muted: #6272a4;
+  --accent: #bd93f9;
+  --border: #44475a;
+}
+
+/* Cyberpunk Neon */
+[data-theme="cyberpunk"] {
+  --bg-editor: #0b0c10;
+  --bg-sidebar: #12151f;
+  --bg-activity: #08090c;
+  --bg-panel: #0d0f17;
+  --text-main: #e0f7fa;
+  --text-muted: #78909c;
+  --accent: #ff007f;
+  --border: #00e5ff44;
+  --cursor-color: #ff007f;
+}
+
+/* GitHub Daylight (Jasny motyw o wysokiej czytelności) */
+[data-theme="light"] {
+  --bg-editor: #ffffff;
+  --bg-sidebar: #f6f8fa;
+  --bg-activity: #eaeef2;
+  --bg-panel: #f6f8fa;
+  --bg-tabs: #eff2f5;
+  --bg-input: #ffffff;
+  --bg-hover: #eaeef2;
+  --text-main: #1f2328;
+  --text-muted: #57606a;
+  --text-bright: #000000;
+  --accent: #0969da;
+  --border: #d0d7de;
+  --selection: rgba(9, 105, 218, 0.2);
+}
+
+/* ==========================================================================
+   3. BAZA I POPRAWA CZYTELNOŚCI
+   ========================================================================== */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body, html {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background-color: var(--bg-editor);
+  color: var(--text-main);
+  font-family: var(--ui-font);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ==========================================================================
+   4. EDYTOR ACE - KURSOR („KRESKA”) I ZAZNACZANIE
+   ========================================================================== */
+
+.ace_editor {
+  font-family: var(--editor-font) !important;
+  font-size: var(--editor-font-size) !important;
+  line-height: var(--editor-line-height) !important;
+  font-variant-ligatures: contextual;
+  letter-spacing: 0.2px;
+}
+
+/* Wyraźny kursor i płynne zaznaczanie */
+.ace_cursor {
+  border-left-width: var(--cursor-width) !important;
+  border-left-color: var(--cursor-color) !important;
+  transition: transform 0.04s ease-out;
+}
+
+.ace_marker-layer .ace_selection {
+  background: var(--selection) !important;
+  border-radius: 2px;
+}
+
+.ace_gutter {
+  background: var(--bg-editor) !important;
+  color: var(--text-muted) !important;
+  border-right: 1px solid var(--border);
+  padding-right: 6px;
+}
+
+.ace_gutter-active-line {
+  background-color: var(--bg-hover) !important;
+  color: var(--text-bright) !important;
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   5. UKŁAD INTERFEJSU (KARTY, DRZEWO PLIKÓW, PANEL PERSONALIZACJI)
+   ========================================================================== */
+
+/* Karty otwartych plików */
+.vcode-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  background: var(--bg-tabs);
+  color: var(--text-muted);
+  border-right: 1px solid var(--border);
+  border-top: 2px solid transparent;
+  cursor: pointer;
+  user-select: none;
+  font-size: 13px;
+  transition: background 0.15s, color 0.15s;
+}
+
+.vcode-tab:hover {
+  background: var(--bg-hover);
+  color: var(--text-main);
+}
+
+.vcode-tab.active {
+  background: var(--bg-editor);
+  color: var(--text-bright);
+  border-top-color: var(--accent);
+  font-weight: 500;
+}
+
+/* Elementy drzewa plików w eksploratorze */
+.file-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 12px;
+  margin: 2px 6px;
+  border-radius: 5px;
+  cursor: pointer;
+  color: var(--text-main);
+  font-size: 13.5px;
+  transition: background 0.12s;
+}
+
+.file-item:hover {
+  background: var(--bg-hover);
+}
+
+.file-item.active {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  color: var(--text-bright);
+  font-weight: 500;
+  border-left: 3px solid var(--accent);
+}
+
+/* Paski przewijania w stylu VS Code */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-editor);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(121, 121, 121, 0.35);
+  border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(121, 121, 121, 0.65);
+}
