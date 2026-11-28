@@ -378,8 +378,19 @@
         <i id="envIcon" class="fa-brands fa-js text-yellow-400"></i>
         <select id="languageSelector" onchange="handleEnvironmentChange(this.value)" class="bg-transparent text-white font-medium focus:outline-none cursor-pointer pr-1">
           <option value="javascript" class="bg-vcode-sidebar text-white">JavaScript (Multi-File ES/CommonJS)</option>
+          <option value="typescript" class="bg-vcode-sidebar text-white">TypeScript</option>
           <option value="python" class="bg-vcode-sidebar text-white">Python 3 (Multi-File import)</option>
+          <option value="java" class="bg-vcode-sidebar text-white">Java</option>
           <option value="cpp" class="bg-vcode-sidebar text-white">C++ (GCC + #include plików)</option>
+          <option value="csharp" class="bg-vcode-sidebar text-white">C#</option>
+          <option value="go" class="bg-vcode-sidebar text-white">Go</option>
+          <option value="rust" class="bg-vcode-sidebar text-white">Rust</option>
+          <option value="php" class="bg-vcode-sidebar text-white">PHP</option>
+          <option value="ruby" class="bg-vcode-sidebar text-white">Ruby</option>
+          <option value="swift" class="bg-vcode-sidebar text-white">Swift</option>
+          <option value="kotlin" class="bg-vcode-sidebar text-white">Kotlin</option>
+          <option value="shell" class="bg-vcode-sidebar text-white">Shell/Bash</option>
+          <option value="sql" class="bg-vcode-sidebar text-white">SQL</option>
           <option value="html" class="bg-vcode-sidebar text-white">HTML + CSS + JS Live</option>
         </select>
       </div>
@@ -879,8 +890,47 @@
             class="w-full bg-vcode-bg border border-vcode-border focus:border-sky-400 rounded px-3 py-2 text-white focus:outline-none selectable-text font-mono text-sm"
           />
           <p class="text-[11px] text-vcode-textMuted mt-1">
-            Wskazówka: Możesz wpisać od razu np. <code class="text-sky-300">plik1.js, plik2.js, plik3.js</code> aby utworzyć 3 pliki jednym kliknięciem!
+            Wskazówka: Możesz wpisać od razu np. <code class="text-sky-300">plik1.js, plik2.js, plik3.js</code> aby utworzyć 3 pliki jednym kliknięciem! Nazwy bez rozszerzenia otrzymają język z wyboru poniżej.
           </p>
+        </div>
+
+        <div>
+          <label class="block text-white mb-1 font-medium">Domyślny język nowych plików (rozszerzenie):</label>
+          <select
+            id="newFileExtSelect"
+            class="w-full bg-vcode-bg border border-vcode-border focus:border-sky-400 rounded px-3 py-2 text-white focus:outline-none cursor-pointer"
+          >
+            <optgroup label="Web / Scripting">
+              <option value="js">JavaScript — .js</option>
+              <option value="ts">TypeScript — .ts</option>
+              <option value="html">HTML — .html</option>
+              <option value="css">CSS — .css</option>
+              <option value="php">PHP — .php</option>
+            </optgroup>
+            <optgroup label="Języki wysokiego poziomu">
+              <option value="py">Python — .py</option>
+              <option value="java">Java — .java</option>
+              <option value="cs">C# — .cs</option>
+              <option value="go">Go — .go</option>
+              <option value="rs">Rust — .rs</option>
+              <option value="rb">Ruby — .rb</option>
+              <option value="swift">Swift — .swift</option>
+              <option value="kt">Kotlin — .kt</option>
+            </optgroup>
+            <optgroup label="Systemowe / Społecznościowe">
+              <option value="cpp">C++ — .cpp</option>
+              <option value="h">C++ Header — .h</option>
+              <option value="sh">Shell/Bash — .sh</option>
+              <option value="sql">SQL — .sql</option>
+            </optgroup>
+            <optgroup label="Pliki danych / Dokumentacja">
+              <option value="json">JSON — .json</option>
+              <option value="yml">YAML — .yml</option>
+              <option value="xml">XML — .xml</option>
+              <option value="ini">INI/Config — .ini</option>
+              <option value="md">Markdown — .md</option>
+            </optgroup>
+          </select>
         </div>
 
         <div class="space-y-1.5 pt-1">
@@ -902,6 +952,24 @@
               <div class="text-orange-400 font-mono font-semibold">podstrona.html + CSS + JS</div>
               <div class="text-[10px] text-vcode-textMuted">Kompletny zestaw webowy</div>
             </button>
+          </div>
+        </div>
+
+        <div class="space-y-1.5 pt-1">
+          <span class="text-vcode-textMuted block">Szybko dodaj nowy plik wśród najpopularniejszych języków:</span>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button onclick="quickAddOneClick('ts')" class="p-2 rounded bg-vcode-bg hover:bg-white/10 border border-vcode-border text-left"><div class="text-blue-300 font-mono font-semibold text-xs">+ TypeScript</div></button>
+            <button onclick="quickAddOneClick('java')" class="p-2 rounded bg-vcode-bg hover:bg-white/10 border border-vcode-border text-left"><div class="text-rose-400 font-mono font-semibold text-xs">+ Java</div></button>
+            <button onclick="quickAddOneClick('cs')" class="p-2 rounded bg-vcode-bg hover:bg-white/10 border border-vcode-border text-left"><div class="text-violet-400 font-mono font-semibold text-xs">+ C#</div></button>
+            <button onclick="quickAddOneClick('go')" class="p-2 rounded bg-vcode-bg hover:bg-white/10 border border-vcode-border text-left"><div class="text-cyan-400 font-mono font-semibold text-xs">+ Go</div></button>
+            <button onclick="quickAddOneClick('rs')" class="p-2 rounded bg-vcode-bg hover:bg-white/10 border border-vcode-border text-left"><div class="text-amber-400 font-mono font-semibold text-xs">+ Rust</div></button>
+            <button onclick="quickAddOneClick('php')" class="p-2 rounded bg-vcode-bg hover:bg-white/10 border border-vcode-border text-left"><div class="text-purple-400 font-mono font-semibold text-xs">+ PHP</div></button>
+            <button onclick="quickAddOneClick('rb')" class="p-2 rounded bg-vcode-bg hover:bg-white/10 border border-vcode-border text-left"><div class="text-rose-400 font-mono font-semibold text-xs">+ Ruby</div></button>
+            <button onclick="quickAddOneClick('swift')" class="p-2 rounded bg-vcode-bg hover:bg-white/10 border border-vcode-border text-left"><div class="text-orange-400 font-mono font-semibold text-xs">+ Swift</div></button>
+            <button onclick="quickAddOneClick('kt')" class="p-2 rounded bg-vcode-bg hover:bg-white/10 border border-vcode-border text-left"><div class="text-violet-300 font-mono font-semibold text-xs">+ Kotlin</div></button>
+            <button onclick="quickAddOneClick('sh')" class="p-2 rounded bg-vcode-bg hover:bg-white/10 border border-vcode-border text-left"><div class="text-green-400 font-mono font-semibold text-xs">+ Shell</div></button>
+            <button onclick="quickAddOneClick('sql')" class="p-2 rounded bg-vcode-bg hover:bg-white/10 border border-vcode-border text-left"><div class="text-sky-300 font-mono font-semibold text-xs">+ SQL</div></button>
+            <button onclick="quickAddOneClick('md')" class="p-2 rounded bg-vcode-bg hover:bg-white/10 border border-vcode-border text-left"><div class="text-gray-200 font-mono font-semibold text-xs">+ Markdown</div></button>
           </div>
         </div>
         <p id="newFileError" class="text-rose-400 hidden font-medium"></p>
@@ -1384,28 +1452,55 @@ button:hover { background: #0284c7; }`
     /*************************************************************************
      * 4. METADANE JĘZYKÓW I DRZEWO WIELU PLIKÓW
      *************************************************************************/
+    /*************************************************************************
+     * 4B. REJESTR JĘZYKÓW (najpopularniejsze języki programowania)
+     * Podświetlanie składni (Ace), ikony, rozszerzenia i szablony startera.
+     * Dodaj nowy język, aby pojawił się w selektorze, eksploratorze i modalu.
+     *************************************************************************/
+    const LANGUAGES = {
+      javascript: { label: 'JavaScript', exts: ['js'], icon: 'fa-brands fa-js text-yellow-400', aceMode: 'ace/mode/javascript', runnable: true },
+      typescript:  { label: 'TypeScript',  exts: ['ts'],  icon: 'fa-solid fa-code text-blue-300',      aceMode: 'ace/mode/typescript' },
+      python:      { label: 'Python',      exts: ['py'],  icon: 'fa-brands fa-python text-sky-400',   aceMode: 'ace/mode/python', runnable: true },
+      java:        { label: 'Java',        exts: ['java'], icon: 'fa-brands fa-java text-rose-400',   aceMode: 'ace/mode/java' },
+      cpp:         { label: 'C++',         exts: ['cpp', 'cc', 'cxx', 'hpp', 'h'], icon: 'fa-solid fa-file-code text-blue-400', aceMode: 'ace/mode/c_cpp', runnable: true },
+      csharp:      { label: 'C#',          exts: ['cs'],  icon: 'fa-brands fa-csharp text-violet-400', aceMode: 'ace/mode/csharp' },
+      go:          { label: 'Go',          exts: ['go'],  icon: 'fa-brands fa-golang text-cyan-400',  aceMode: 'ace/mode/golang' },
+      rust:        { label: 'Rust',        exts: ['rs'],  icon: 'fa-solid fa-code-simple text-amber-400', aceMode: 'ace/mode/rust' },
+      php:         { label: 'PHP',         exts: ['php'], icon: 'fa-brands fa-php text-purple-400',   aceMode: 'ace/mode/php' },
+      ruby:        { label: 'Ruby',        exts: ['rb'],  icon: 'fa-brands fa-ruby text-rose-400',    aceMode: 'ace/mode/ruby' },
+      swift:       { label: 'Swift',       exts: ['swift'], icon: 'fa-solid fa-code text-orange-400', aceMode: 'ace/mode/swift' },
+      kotlin:      { label: 'Kotlin',      exts: ['kt', 'kts'], icon: 'fa-solid fa-code text-violet-300', aceMode: 'ace/mode/kotlin' },
+      shell:       { label: 'Shell/Bash',  exts: ['sh', 'bash'], icon: 'fa-solid fa-terminal text-green-400', aceMode: 'ace/mode/sh' },
+      sql:         { label: 'SQL',         exts: ['sql'], icon: 'fa-solid fa-database text-sky-300', aceMode: 'ace/mode/sql' },
+      markdown:    { label: 'Markdown',    exts: ['md'],  icon: 'fa-solid fa-file-lines text-gray-200', aceMode: 'ace/mode/markdown' },
+      yaml:        { label: 'YAML',        exts: ['yml', 'yaml'], icon: 'fa-solid fa-file-lines text-cyan-300', aceMode: 'ace/mode/yaml' },
+      xml:         { label: 'XML',         exts: ['xml'], icon: 'fa-solid fa-file-lines text-amber-300', aceMode: 'ace/mode/xml' },
+      ini:         { label: 'INI/Config',  exts: ['ini', 'cfg', 'conf'], icon: 'fa-solid fa-file-lines text-gray-400', aceMode: 'ace/mode/ini' },
+      json:        { label: 'JSON',        exts: ['json'], icon: 'fa-solid fa-brackets-curly text-amber-400', aceMode: 'ace/mode/json' },
+      css:         { label: 'CSS',         exts: ['css'], icon: 'fa-brands fa-css3-alt text-purple-400', aceMode: 'ace/mode/css' },
+      html:        { label: 'HTML',        exts: ['html', 'htm'], icon: 'fa-brands fa-html5 text-orange-500', aceMode: 'ace/mode/html', runnable: true }
+    };
+
+    // Mapa rozszerzenie -> język (dla getFileMeta)
+    const LANGUAGE_BY_EXT = (function () {
+      const map = {};
+      Object.keys(LANGUAGES).forEach(key => {
+        LANGUAGES[key].exts.forEach(e => { map[e] = Object.assign({ key }, LANGUAGES[key]); });
+      });
+      return map;
+    })();
+
+    // Najpierw rozszerzenie, potem domyślny język
+    const DEFAULT_EXT = 'js';
+
     function getFileMeta(filename) {
       const ext = filename.split('.').pop().toLowerCase();
-      switch (ext) {
-        case 'js':
-          return { icon: 'fa-brands fa-js text-yellow-400', lang: 'javascript', aceMode: 'ace/mode/javascript', label: 'JavaScript' };
-        case 'py':
-          return { icon: 'fa-brands fa-python text-sky-400', lang: 'python', aceMode: 'ace/mode/python', label: 'Python' };
-        case 'cpp':
-        case 'cc':
-        case 'c':
-        case 'h':
-        case 'hpp':
-          return { icon: 'fa-solid fa-file-code text-blue-400', lang: 'cpp', aceMode: 'ace/mode/c_cpp', label: ext.startsWith('h') ? 'C++ Header' : 'C++' };
-        case 'html':
-          return { icon: 'fa-brands fa-html5 text-orange-500', lang: 'html', aceMode: 'ace/mode/html', label: 'HTML' };
-        case 'css':
-          return { icon: 'fa-brands fa-css3-alt text-purple-400', lang: 'css', aceMode: 'ace/mode/css', label: 'CSS' };
-        case 'json':
-          return { icon: 'fa-solid fa-brackets-curly text-amber-400', lang: 'javascript', aceMode: 'ace/mode/json', label: 'JSON' };
-        default:
-          return { icon: 'fa-regular fa-file-lines text-gray-400', lang: 'javascript', aceMode: 'ace/mode/text', label: 'Plik tekstowy' };
+      const lang = LANGUAGE_BY_EXT[ext];
+      if (lang) {
+        const isCppHeader = lang.key === 'cpp' && (ext === 'h' || ext === 'hpp');
+        return { icon: lang.icon, lang: lang.key, aceMode: lang.aceMode, label: isCppHeader ? 'C++ Header' : lang.label };
       }
+      return { icon: 'fa-regular fa-file-lines text-gray-400', lang: 'text', aceMode: 'ace/mode/text', label: 'Plik tekstowy' };
     }
 
     function renderFileExplorer() {
@@ -1521,7 +1616,7 @@ button:hover { background: #0284c7; }`
       isUpdatingEditorProgrammatically = false;
 
       const langSelector = document.getElementById('languageSelector');
-      if (['javascript', 'python', 'cpp', 'html'].includes(meta.lang)) {
+      if (LANGUAGES[meta.lang]) {
         langSelector.value = meta.lang;
       } else if (meta.lang === 'css') {
         langSelector.value = 'html';
@@ -1610,26 +1705,44 @@ button:hover { background: #0284c7; }`
 
     function updateEnvIcon(env) {
       const iconEl = document.getElementById('envIcon');
-      if (env === 'javascript') iconEl.className = 'fa-brands fa-js text-yellow-400';
-      else if (env === 'python') iconEl.className = 'fa-brands fa-python text-sky-400';
-      else if (env === 'html') iconEl.className = 'fa-brands fa-html5 text-orange-500';
-      else if (env === 'cpp') iconEl.className = 'fa-solid fa-file-code text-blue-400';
+      if (!iconEl) return;
+      const lang = LANGUAGES[env];
+      iconEl.className = lang ? lang.icon : 'fa-regular fa-file-lines text-gray-400';
     }
+
+    // Domyślny plik startowy dla języków uruchamianych przez runtime
+    const ENV_DEFAULT_FILE = {
+      javascript: 'main.js',
+      python: 'algorytm.py',
+      cpp: 'main.cpp',
+      html: 'index.html'
+    };
 
     function handleEnvironmentChange(env) {
       updateEnvIcon(env);
-      const targetMap = {
-        javascript: 'main.js',
-        python: 'algorytm.py',
-        cpp: 'main.cpp',
-        html: 'index.html'
-      };
-      const targetFile = targetMap[env];
-      if (targetFile && state.files[targetFile]) {
-        selectFile(targetFile);
+      const lang = LANGUAGES[env];
+
+      // Dla języków uruchamianych: przejdź na domyślny plik startowy, jeśli istnieje.
+      const defaultFile = ENV_DEFAULT_FILE[env];
+      if (defaultFile && state.files[defaultFile]) {
+        selectFile(defaultFile);
         if (env === 'html' && !state.livePreviewOpen) {
           toggleLivePreview();
         }
+        return;
+      }
+
+      // Dla pozostałych języków: zastąp aktywny plik pierwszym pliku o odpowiednim rozszerzeniu.
+      if (lang) {
+        const existing = Object.keys(state.files).find(f => lang.exts.some(e => f.toLowerCase().endsWith('.' + e)));
+        if (existing) {
+          selectFile(existing);
+          return;
+        }
+        // Brak pliku tego języku — utwórz starter i otwórz go (naprawa dodawania/pisania).
+        const fname = `${env}.${lang.exts[0]}`;
+        createMultipleFilesFromString(fname, lang.exts[0]);
+        showToast(`Utworzono starter języka ${lang.label}: ${fname}`);
       }
     }
 
@@ -1639,6 +1752,8 @@ button:hover { background: #0284c7; }`
     function getStarterTemplateForFile(fname) {
       const meta = getFileMeta(fname);
       const base = fname.replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9_]/g, '_');
+
+      // ---- Języki uruchamiane przez runtime Vcode ----
       if (meta.lang === 'python') {
         return `# Plik Python: ${fname}\n# Możesz zaimportować ten plik w innym pliku pisząc: import ${base}\n\ndef powitanie_${base}():\n    return "Działam z pliku ${fname}!"\n\nprint(powitanie_${base}())\n`;
       }
@@ -1654,14 +1769,96 @@ button:hover { background: #0284c7; }`
       if (meta.lang === 'css') {
         return `/* Arkusz stylów: ${fname} */\n.nowy-styl {\n  border: 2px solid #38bdf8;\n  border-radius: 12px;\n}\n`;
       }
-      if (fname.endsWith('.json')) {
+      if (meta.lang === 'javascript') {
+        return `// Plik JavaScript: ${fname}\n// Możesz zaimportować ten plik w innym pliku przez: const m = require('./${fname}');\n\nfunction info_${base}() {\n  return "Moduł ${fname} gotowy do pracy!";\n}\n\nconsole.log(info_${base}());\nmodule.exports = { info_${base} };\n`;
+      }
+
+      // ---- TypeScript ----
+      if (meta.lang === 'typescript') {
+        return `// Plik TypeScript: ${fname}\n// Podświetlany składnia TypeScript.\n\nfunction info_${base}(): string {\n  return "Moduł ${fname} (TypeScript) gotowy do pracy!";\n}\n\nconsole.log(info_${base}());\n\nexport { info_${base} };\n`;
+      }
+
+      // ---- Java ----
+      if (meta.lang === 'java') {
+        return `// Plik Java: ${fname}\npublic class ${base.replace(/_/g, '')} {\n\n  public static void main(String[] args) {\n    System.out.println("Uruchomiono plik ${fname}!");\n  }\n}\n`;
+      }
+
+      // ---- C# ----
+      if (meta.lang === 'csharp') {
+        return `// Plik C#: ${fname}\nusing System;\n\nclass ${base.replace(/_/g, '')} {\n  static void Main(string[] args) {\n    Console.WriteLine("Uruchomiono plik ${fname}!");\n  }\n}\n`;
+      }
+
+      // ---- Go ----
+      if (meta.lang === 'go') {
+        return `// Plik Go: ${fname}\npackage main\n\nimport "fmt"\n\nfunc main() {\n    fmt.Println("Uruchomiono plik ${fname}!")\n}\n`;
+      }
+
+      // ---- Rust ----
+      if (meta.lang === 'rust') {
+        return `// Plik Rust: ${fname}\nfn main() {\n    println!("Uruchomiono plik ${fname}!");\n}\n`;
+      }
+
+      // ---- PHP ----
+      if (meta.lang === 'php') {
+        return `<?php\n// Plik PHP: ${fname}\n\nfunction info_${base}() {\n    return "Moduł ${fname} gotowy do pracy!";\n}\n\necho info_${base}();\n`;
+      }
+
+      // ---- Ruby ----
+      if (meta.lang === 'ruby') {
+        return `# Plik Ruby: ${fname}\n\ndef info_${base}\n  "Moduł ${fname} gotowy do pracy!"\nend\n\nputs info_${base}\n`;
+      }
+
+      // ---- Swift ----
+      if (meta.lang === 'swift') {
+        return `// Plik Swift: ${fname}\n\nfunc info_${base}() -> String {\n    return "Moduł ${fname} gotowy do pracy!"\n}\n\nprint(info_${base}())\n`;
+      }
+
+      // ---- Kotlin ----
+      if (meta.lang === 'kotlin') {
+        return `// Plik Kotlin: ${fname}\n\nfun info_${base}(): String {\n    return "Moduł ${fname} gotowy do pracy!"\n}\n\nfun main() {\n    println(info_${base}())\n}\n`;
+      }
+
+      // ---- Shell ----
+      if (meta.lang === 'shell') {
+        return `#!/usr/bin/env bash\n# Plik Shell: ${fname}\n\necho "Uruchomiono plik ${fname}!"\n`;
+      }
+
+      // ---- SQL ----
+      if (meta.lang === 'sql') {
+        return `-- Plik SQL: ${fname}\n\nSELECT 'Uruchomiono plik ${fname}!' AS wiadomosc;\n`;
+      }
+
+      // ---- Markdown ----
+      if (meta.lang === 'markdown') {
+        return `# ${fname}\n\nTen plik Markdown jest podświetlany i gotowy do pisania.\n\n- Pierwszy punkt\n- Drugi punkt\n`;
+      }
+
+      // ---- YAML ----
+      if (meta.lang === 'yaml') {
+        return `# Plik YAML: ${fname}\n\nnazwa: "${fname}"\nwersja: "2.0"\naktywny: true\n`;
+      }
+
+      // ---- XML ----
+      if (meta.lang === 'xml') {
+        return `<?xml version="1.0" encoding="UTF-8"?>\n<!-- Plik XML: ${fname} -->\n<root>\n  <element>Uruchomiono plik ${fname}!</element>\n</root>\n`;
+      }
+
+      // ---- INI / Config ----
+      if (meta.lang === 'ini') {
+        return `# Plik konfiguracyjny: ${fname}\n\n[ustawienia]\nnazwa = ${fname}\nwersja = 2.0\n`;
+      }
+
+      // ---- JSON ----
+      if (meta.lang === 'json') {
         return `{\n  "nazwa": "${fname}",\n  "wersja": "2.0",\n  "aktywny": true\n}\n`;
       }
-      return `// Plik JavaScript: ${fname}\n// Możesz zaimportować ten plik w innym pliku przez: const m = require('./${fname}');\n\nfunction info_${base}() {\n  return "Moduł ${fname} gotowy do pracy!";\n}\n\nconsole.log(info_${base}());\nmodule.exports = { info_${base} };\n`;
+
+      // Domyślny (nieznany język)
+      return `// Plik: ${fname}\n`;
     }
 
     // Tworzenie 1 lub wielu plików po przecinku
-    function createMultipleFilesFromString(rawString) {
+    function createMultipleFilesFromString(rawString, defaultExt) {
       const names = rawString
         .split(/[,\s]+/)
         .map(s => s.trim())
@@ -1673,7 +1870,7 @@ button:hover { background: #0284c7; }`
       names.forEach(rawName => {
         let fname = rawName;
         if (!fname.includes('.')) {
-          fname += '.js'; // Domyślne rozszerzenie jeśli użytkownik wpisze samą nazwę
+          fname += '.' + (defaultExt || DEFAULT_EXT); // domyślne rozszerzenie (z modalu/języka)
         }
         // Jeśli plik już istnieje, nadaj unikalny numer
         if (state.files[fname]) {
@@ -1731,12 +1928,18 @@ button:hover { background: #0284c7; }`
 
     // Dodawanie kolejnego pliku jednym kliknięciem (+ .js, + .py, + .cpp...)
     function quickAddOneClick(ext) {
-      const prefixMap = { js: 'skrypt', py: 'modul', cpp: 'program', h: 'naglowek', html: 'widok' };
+      const prefixMap = {
+        js: 'skrypt', ts: 'modul', py: 'modul', java: 'klasa', cpp: 'program', h: 'naglowek',
+        cs: 'klasa', go: 'program', rs: 'program', php: 'skrypt', rb: 'skrypt',
+        swift: 'program', kt: 'program', sh: 'skrypt', sql: 'zapytanie',
+        md: 'dokument', yml: 'konfig', xml: 'dokument', ini: 'konfig',
+        json: 'konfig', css: 'styl', html: 'widok'
+      };
       const prefix = prefixMap[ext] || 'plik';
       let idx = 1;
       while (state.files[`${prefix}${idx}.${ext}`]) idx++;
       const fname = `${prefix}${idx}.${ext}`;
-      createMultipleFilesFromString(fname);
+      createMultipleFilesFromString(fname, ext);
       showToast(`Dodano nowy plik: ${fname}`);
     }
 
@@ -1998,6 +2201,14 @@ button:hover { background: #0284c7; }`
           refreshLivePreview();
           if (!state.livePreviewOpen) toggleLivePreview();
           appendOutputLog(`<div class="text-emerald-400">✔ Zbudowano i odświeżono projekt wieloplikowy HTML/CSS/JS w oknie Live Preview.</div>`);
+        } else {
+          // Języki bez runtime w przeglądarce (Java, C#, Go, Rust, PHP, ...):
+          // podświetlanie i pisanie działają, uruchomienie wymaga kompilatora/interpretatora.
+          const langLabel = LANGUAGES[meta.lang] ? LANGUAGES[meta.lang].label : meta.label;
+          appendOutputLog(`<div class="text-amber-300 leading-relaxed">
+            <i class="fa-solid fa-circle-info mr-1"></i><strong>${escapeHtml(langLabel)}</strong>: ten język nie jest uruchamiany bezpośrednio przez runtime Vcode w przeglądarce (brak kompilatora/interpretatora).
+            Plik jest w pełni edytowalny i podświetlany — skopiuj kod do odpowiedniego środowiska, aby go uruchomić.
+          </div>`);
         }
       } catch (err) {
         logOut(`
@@ -2697,7 +2908,10 @@ button:hover { background: #0284c7; }`
         return;
       }
 
-      const created = createMultipleFilesFromString(raw);
+      const extSelect = document.getElementById('newFileExtSelect');
+      const defaultExt = extSelect ? extSelect.value : DEFAULT_EXT;
+
+      const created = createMultipleFilesFromString(raw, defaultExt);
       closeNewFileModal();
       showToast(`Utworzono pliki (${created.length}): ${created.join(', ')}`);
     }
