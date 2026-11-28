@@ -619,6 +619,8 @@
       </div>
 
       <!-- ==================== 5. DOLNY PANEL: WYNIKI / TERMINAL / PROBLEMY / PODGLĄD ==================== -->
+      <!-- Łamka do powiększania / pomniejszania dolnego panela (przeciągnij w górę / w dół) -->
+      <div id="bottomSplitter" class="h-1.5 cursor-row-resize bg-vcode-border hover:bg-vcode-accent active:bg-vcode-accent transition-colors shrink-0" title="Przeciągnij, aby powiększyć lub pomniejszyć panel"></div>
       <section id="bottomPanel" class="h-56 bg-vcode-bg border-t border-vcode-border flex flex-col shrink-0">
         <div class="h-9 bg-vcode-sidebar px-3 flex items-center justify-between border-b border-vcode-border shrink-0">
           <div class="flex items-center space-x-5 text-xs">
@@ -628,7 +630,7 @@
             </button>
             <button id="tab-terminal" onclick="switchBottomTab('terminal')" class="bottom-tab py-2 border-b-2 border-transparent text-vcode-textMuted hover:text-white font-medium uppercase tracking-wider text-[11px] flex items-center space-x-1.5">
               <span>Terminal</span>
-              <span class="text-[10px] bg-white/10 px-1.5 rounded font-mono">bash</span>
+              <span class="text-[10px] bg-white/10 px-1.5 rounded font-mono">Vcode</span>
             </button>
             <button id="tab-problems" onclick="switchBottomTab('problems')" class="bottom-tab py-2 border-b-2 border-transparent text-vcode-textMuted hover:text-white font-medium uppercase tracking-wider text-[11px] flex items-center space-x-1.5">
               <span>Problemy</span>
@@ -644,8 +646,9 @@
               <i class="fa-solid fa-ban text-[11px]"></i>
               <span class="hidden sm:inline">Wyczyść</span>
             </button>
-            <button onclick="toggleBottomPanelHeight()" title="Powiększ / Pomniejsz panel" class="text-xs text-vcode-textMuted hover:text-white p-1 rounded hover:bg-white/10">
+            <button onclick="toggleBottomPanelHeight()" title="Powiększ / pomniejsz panel" class="text-xs text-vcode-textMuted hover:text-white px-2 py-1 rounded hover:bg-white/10 flex items-center gap-1">
               <i id="panelSizeIcon" class="fa-solid fa-chevron-up"></i>
+              <span class="hidden sm:inline">Powiększ</span>
             </button>
           </div>
         </div>
@@ -656,15 +659,15 @@
         <!-- ZAKŁADKA 2: TERMINAL (z komendą touch do tworzenia wielu plików!) -->
         <div id="panel-terminal" class="hidden flex-1 flex-col overflow-hidden bg-[#181818] font-mono text-xs">
           <div id="terminalHistory" class="flex-1 overflow-y-auto p-3 space-y-1 selectable-text">
-            <div class="text-emerald-400 font-semibold">Vcode 2.0 Multi-File Terminal (bash)</div>
-            <div class="text-vcode-textMuted">Dostępne komendy: <span class="text-sky-400">touch plik1.js plik2.js</span> (tworzy wiele plików), <span class="text-sky-400">ls, cat, rm, run, clear, help</span>. C++: cout wyświetla w terminalu, cin czyta wpisane dane.</div>
+            <div class="text-emerald-400 font-semibold">Vcode 2.0 — Terminal</div>
+            <div class="text-vcode-textMuted">Wpisz <span class="text-sky-400">run</span>, aby uruchomić aktywny plik. Komendy: <span class="text-sky-400">ls, cat, rm, touch, clear, help</span>. Program C++ z <span class="text-sky-400">cin</span> czeka na Twoje dane — wpisz je w pole poniżej.</div>
           </div>
           <div class="px-3 py-2 border-t border-neutral-800 flex items-center space-x-2 bg-[#141414]">
-            <span class="text-emerald-400 font-semibold shrink-0">vcode@project:~$</span>
+            <span class="text-sky-400 font-semibold shrink-0">&gt;</span>
             <input
               id="terminalInput"
               type="text"
-              placeholder="Wpisz np. touch a.js b.js c.js, ls, run, help..."
+              placeholder="Wpisz run, ls, help... (lub dane dla programu z cin)"
               onkeydown="handleTerminalKeydown(event)"
               class="flex-1 bg-transparent text-white focus:outline-none selectable-text"
             />
@@ -2450,6 +2453,7 @@ button:hover { background: #0284c7; }`
           appendTerminalLine(`
             <div class="text-neutral-300 space-y-0.5 pl-2 border-l-2 border-vcode-accent my-1">
               <div class="text-sky-400 font-semibold">Komendy wieloplikowego terminala Vcode 2.0:</div>
+              <div><span class="text-vcode-accent w-32 inline-block">Powiększ panel</span> – przeciągnij łamkę w górę/w dół lub kliknij przycisk „Powiększ” w nagłówku</div>
               <div><span class="text-amber-300 w-32 inline-block">touch a.js b.js</span> – tworzy jeden lub wiele nowych plików naraz</div>
               <div><span class="text-amber-300 w-32 inline-block">ls</span> – wyświetla wszystkie pliki w projekcie</div>
               <div><span class="text-amber-300 w-32 inline-block">run [plik]</span> – uruchamia wskazany lub aktywny plik (C++: cout → terminal, cin = wpisz dane w terminalu)</div>
@@ -2756,24 +2760,98 @@ button:hover { background: #0284c7; }`
       }
     }
 
-    let bottomExpanded = false;
-    function toggleBottomPanelHeight() {
+    // ---------- Powiększanie / pomniejszanie dolnego panela (terminal i wynik) ----------
+    // Panel można rozciągnąć jak klawiaturę: przeciągnij łamkę pomiędzy oknem a panelem,
+    // lub użyj przycisku w nagłówku panela. Wszystko z odpowiedniej minimalnej / maksymalnej
+    // wysokości, aby nic nie mogło wyjść poza ekran.
+    const PANEL_MIN_H = 96;   // mn. wysokość panela (px)
+    const PANEL_MAX_RATIO = 0.92; // maks. panel jako względem wysokości okna
+    let panelHeight = null;   // aktualna wysokość panela w px (null = domyślna h-56)
+
+    function getPanelMaxHeight() {
+      return Math.max(PANEL_MIN_H, Math.floor(window.innerHeight * PANEL_MAX_RATIO));
+    }
+
+    function setPanelHeight(px) {
       const panel = document.getElementById('bottomPanel');
-      const icon = document.getElementById('panelSizeIcon');
-      bottomExpanded = !bottomExpanded;
-      if (bottomExpanded) {
-        panel.classList.remove('h-56');
-        panel.classList.add('h-80');
-        icon.className = 'fa-solid fa-chevron-down';
-      } else {
-        panel.classList.remove('h-80');
-        panel.classList.add('h-56');
-        icon.className = 'fa-solid fa-chevron-up';
-      }
+      panelHeight = Math.min(getPanelMaxHeight(), Math.max(PANEL_MIN_H, px));
+      panel.style.height = panelHeight + 'px';
+      panel.classList.remove('h-56', 'h-80'); // ukryj klasy Tailwind, użyj inline stylów
       setTimeout(() => {
         if (acePrimary) acePrimary.resize();
         if (aceSecondary) aceSecondary.resize();
       }, 50);
+    }
+
+    function applyPanelIcon() {
+      const icon = document.getElementById('panelSizeIcon');
+      if (!icon) return;
+      const panel = document.getElementById('bottomPanel');
+      const full = panel && panel.offsetHeight >= getPanelMaxHeight() - 4;
+      icon.className = 'fa-solid ' + (full ? 'fa-chevron-up' : 'fa-chevron-down');
+    }
+
+    // Przełączanie między "normalną" i "rozszerzoną" wysokością panela
+    function toggleBottomPanelHeight() {
+      const panel = document.getElementById('bottomPanel');
+      const isExpanded = panel.style.height && parseInt(panel.style.height, 10) > 220;
+      if (isExpanded) {
+        setPanelHeight(PANEL_MIN_H + 110);
+      } else {
+        setPanelHeight(Math.floor(window.innerHeight * 0.42));
+      }
+      applyPanelIcon();
+    }
+
+    // Inicjalizacja łamki do przeciągania (drag) — daje pełną kontrolę nad rozmiarem
+    function initBottomSplitter() {
+      const splitter = document.getElementById('bottomSplitter');
+      const panel = document.getElementById('bottomPanel');
+      if (!splitter || !panel) return;
+
+      let dragging = false;
+      let startY = 0;
+      let startH = 0;
+
+      splitter.addEventListener('mousedown', (e) => {
+        dragging = true;
+        startY = e.clientY;
+        startH = panel.offsetHeight;
+        e.preventDefault();
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!dragging) return;
+        const delta = startY - e.clientY; // ruch w górę = wzrost panela
+        setPanelHeight(startH + delta);
+        applyPanelIcon();
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (dragging) {
+          dragging = false;
+          applyPanelIcon();
+        }
+      });
+
+      // Ułamek: rób to też na urządzeniach z dotykiem
+      splitter.addEventListener('touchstart', (e) => {
+        dragging = true;
+        startY = e.touches[0].clientY;
+        startH = panel.offsetHeight;
+      }, { passive: true });
+
+      window.addEventListener('touchmove', (e) => {
+        if (!dragging) return;
+        const delta = startY - e.touches[0].clientY;
+        setPanelHeight(startH + delta);
+        applyPanelIcon();
+      }, { passive: true });
+
+      window.addEventListener('touchend', () => {
+        dragging = false;
+        applyPanelIcon();
+      });
     }
 
     function showToast(message) {
@@ -2796,6 +2874,8 @@ button:hover { background: #0284c7; }`
       initCodeEditors();
       selectFile(state.activeFile);
       refreshLivePreview();
+      initBottomSplitter();
+      applyPanelIcon();
       runCurrentCode('main.js');
     };
   </script>
