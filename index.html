@@ -657,7 +657,7 @@
         <div id="panel-terminal" class="hidden flex-1 flex-col overflow-hidden bg-[#181818] font-mono text-xs">
           <div id="terminalHistory" class="flex-1 overflow-y-auto p-3 space-y-1 selectable-text">
             <div class="text-emerald-400 font-semibold">Vcode 2.0 Multi-File Terminal (bash)</div>
-            <div class="text-vcode-textMuted">Dostępne komendy: <span class="text-sky-400">touch plik1.js plik2.js</span> (tworzy wiele plików), <span class="text-sky-400">ls, cat, rm, run, clear, help</span>.</div>
+            <div class="text-vcode-textMuted">Dostępne komendy: <span class="text-sky-400">touch plik1.js plik2.js</span> (tworzy wiele plików), <span class="text-sky-400">ls, cat, rm, run, clear, help</span>. C++: cout wyświetla w terminalu, cin czyta wpisane dane.</div>
           </div>
           <div class="px-3 py-2 border-t border-neutral-800 flex items-center space-x-2 bg-[#141414]">
             <span class="text-emerald-400 font-semibold shrink-0">vcode@project:~$</span>
@@ -1823,7 +1823,7 @@ button:hover { background: #0284c7; }`
       document.getElementById('outputExecutionBadge').classList.add('hidden');
     }
 
-    function runCurrentCode(targetFilename) {
+    async function runCurrentCode(targetFilename) {
       const filename = targetFilename || state.activeFile;
       const fileObj = state.files[filename];
       if (!fileObj) return;
@@ -1831,13 +1831,17 @@ button:hover { background: #0284c7; }`
       const meta = getFileMeta(filename);
       const code = fileObj.content;
 
-      switchBottomTab('output');
+      // C++ komunikuje się z użytkownikiem przez terminal (cout → terminal, cin → wprowadzanie danych)
+      const isCpp = meta.lang === 'cpp';
+      const logOut = isCpp ? appendTerminalLine : appendOutputLog;
+
+      switchBottomTab(isCpp ? 'terminal' : 'output');
       document.getElementById('panel-output').innerHTML = '';
 
       const startTime = performance.now();
       const timeStamp = new Date().toLocaleTimeString('pl-PL');
 
-      appendOutputLog(`
+      logOut(`
         <div class="flex items-center justify-between text-vcode-textMuted border-b border-neutral-800 pb-1 mb-2">
           <span><i class="fa-solid fa-microchip text-vcode-accent mr-1.5"></i>[Vcode 2.0 Multi-File Runner] Plik startowy: <strong class="text-white">${filename}</strong> (${meta.label})</span>
           <span>${timeStamp}</span>
@@ -1848,16 +1852,16 @@ button:hover { background: #0284c7; }`
         if (meta.lang === 'javascript') {
           executeMultiFileJavaScript(filename);
         } else if (meta.lang === 'python') {
-          executeMultiFilePython(code);
+          await executeMultiFilePython(code);
         } else if (meta.lang === 'cpp') {
-          executeMultiFileCpp(code, filename);
+          await executeMultiFileCpp(code, filename);
         } else if (meta.lang === 'html' || meta.lang === 'css') {
           refreshLivePreview();
           if (!state.livePreviewOpen) toggleLivePreview();
           appendOutputLog(`<div class="text-emerald-400">✔ Zbudowano i odświeżono projekt wieloplikowy HTML/CSS/JS w oknie Live Preview.</div>`);
         }
       } catch (err) {
-        appendOutputLog(`
+        logOut(`
           <div class="bg-rose-950/50 border border-rose-500/40 text-rose-300 p-2 rounded mt-1">
             <div class="font-bold"><i class="fa-solid fa-circle-exclamation mr-1"></i>Błąd wykonania (Runtime Error):</div>
             <div class="mt-0.5">${escapeHtml(err.message || String(err))}</div>
@@ -1870,7 +1874,7 @@ button:hover { background: #0284c7; }`
       badge.textContent = `${elapsed} ms`;
       badge.classList.remove('hidden');
 
-      appendOutputLog(`
+      logOut(`
         <div class="text-neutral-500 border-t border-neutral-800/80 pt-1.5 mt-2 flex items-center justify-between">
           <span>✔ Proces wieloplikowy zakończony (kod 0)</span>
           <span class="text-emerald-400 font-semibold">Czas: ${elapsed} ms</span>
@@ -2052,42 +2056,76 @@ button:hover { background: #0284c7; }`
       return jsLines.join('\n');
     }
 
-    function executeMultiFilePython(pyCode) {
+    async function executeMultiFilePython(pyCode) {
       const stdlib = [
         'const range = (a, b, step = 1) => { const arr = []; if (b === undefined) { b = a; a = 0; } for (let i = a; step > 0 ? i < b : i > b; i += step) arr.push(i); return arr; };',
         'const len = (x) => x.length;',
         'const sum = (arr) => arr.reduce((a, b) => a + b, 0);',
         'const max = (...a) => Math.max(...(Array.isArray(a[0]) ? a[0] : a));',
-        'const min = (...a) => Math.min(...(Array.isArray(a[0]) ? a[0] : a));'
+        'const min = (...a) => Math.min(...(Array.isArray(a[0]) ? a[0] : a));',
+        'const int = (v) => parseInt(v, 10);',
+        'const float = (v) => parseFloat(v);',
+        'const str = (v) => String(v);'
       ].join('\n');
 
-      const transpiled = stdlib + '\n' + transpilePythonBlockToJs(pyCode, null);
+      let transpiled = stdlib + '\n' + transpilePythonBlockToJs(pyCode, null);
+      resetProgramInput();
+
+      // input() → czytanie linii z terminala (__vcodeReadLine czyta z kolejki danych)
+      transpiled = transpiled.replace(/\binput\s*\(([^)]*)\)/g, '__vcodeReadLine()');
+
+      // Wynik print() gromadzimy w buforze runu — pokazujemy go dopiero po zakończeniu
+      // programu (przy wielokrotnym uruchomieniu po kolejnych wprowadzeniach danych).
+      const runOutput = [];
       const pyConsole = {
         log: (...args) => {
           const formatted = args.map(a => (Array.isArray(a) ? `[${a.join(', ')}]` : String(a))).join(' ');
-          appendOutputLog(`<div class="text-neutral-200 leading-relaxed">${escapeHtml(formatted)}</div>`);
+          runOutput.push(`<div class="text-neutral-200 leading-relaxed">${escapeHtml(formatted)}</div>`);
         }
       };
 
-      const runner = new Function('console', transpiled);
-      runner(pyConsole);
-    }
+      while (true) {
+        // Każde uruchomienie otrzymuje własn kopię logu danych — program jest
+        // ponownnie wykonywany od początku z pełnym odtwórzeniem dostarczonych linii.
+        const runLines = programInputLog.slice();
+        const __vcodeReadLine = () => {
+          if (runLines.length > 0) return runLines.shift();
+          if (programInputEof) return null;
+          throw { vcodeNeedInput: true, line: true };
+        };
+        try {
+          const runner = new Function('console', '__vcodeReadLine', transpiled);
+          runner(pyConsole, __vcodeReadLine);
+          runOutput.forEach(html => appendOutputLog(html));
+          break;
+        } catch (err) {
+          if (err && err.vcodeNeedInput) {
+            const line = await requestProgramInput({ line: true });
+            if (line === null) programInputEof = true;
+            runOutput.length = 0;
+            continue;
+          }
+          throw err;
+        }
+      }
 
+    }
     /* --- 7C. Wieloplikowy Kompilator C++ (rozwiązywanie #include "plik.h" z drzewa projektu) --- */
     function resolveCppIncludes(cppCode, visited = new Set()) {
       return cppCode.replace(/^\s*#include\s+"([^"]+)"\s*$/gm, (_, includedFile) => {
         if (visited.has(includedFile)) return '';
         visited.add(includedFile);
         if (state.files[includedFile]) {
-          appendOutputLog(`<div class="text-xs text-emerald-400/80">🔗 Dołączono plik nagłówkowy projektu: <strong>${includedFile}</strong></div>`);
+          appendTerminalLine(`<div class="text-xs text-emerald-400/80">🔗 Dołączono plik nagłówkowy projektu: <strong>${escapeHtml(includedFile)}</strong></div>`);
           return '\n' + resolveCppIncludes(state.files[includedFile].content, visited) + '\n';
         }
         return `// Ostrzeżenie: Nie znaleziono pliku ${includedFile}`;
       });
     }
 
-    function executeMultiFileCpp(cppCode, filename) {
-      appendOutputLog(`<div class="text-sky-400/90 text-[11px]">$ g++ ${filename} -O2 -std=c++20 -o app.out && ./app.out</div>`);
+    async function executeMultiFileCpp(cppCode, filename) {
+      appendTerminalLine(`<div class="text-sky-400/90 text-[11px]">$ g++ ${escapeHtml(filename)} -O2 -std=c++20 -o app.out && ./app.out</div>`);
+      resetProgramInput();
 
       // Najpierw połącz wszystkie pliki #include "..." z projektu
       let src = resolveCppIncludes(cppCode);
@@ -2095,6 +2133,52 @@ button:hover { background: #0284c7; }`
       src = src
         .replace(/^\s*#include\s*<[^>]+>.*$/gm, '')
         .replace(/^\s*using\s+namespace\s+std\s*;/gm, '');
+
+      // Mapa typów zmiennych — umożliwia konwersję cin >> na liczby (int/double/float/...)
+      // Uwzględnia też deklaracje z przecinkami: int a, b;
+      const varTypes = {};
+      src.replace(/\b(int|double|float|long|bool)\s+([a-zA-Z_]\w*(?:\s*,\s*[a-zA-Z_]\w*)*)\s*(?:=|;)/g, (m, type, names) => {
+        for (const n of names.split(',')) varTypes[n.trim()] = type;
+        return m;
+      });
+      src.replace(/\bstring\s+([a-zA-Z_]\w*(?:\s*,\s*[a-zA-Z_]\w*)*)\s*(?:=|;)/g, (m, names) => {
+        for (const n of names.split(',')) varTypes[n.trim()] = 'string';
+        return m;
+      });
+
+      // Wyrażenie czytania jednego tokena (cin >> x)
+      const readExpr = (name) => {
+        const t = varTypes[name];
+        return t && t !== 'string'
+          ? `__vcodeConv(__vcodeReadToken(), ${JSON.stringify(t)})`
+          : `__vcodeReadToken()`;
+      };
+
+      // getline(cin, s) — czytanie całej linii
+      src = src.replace(/\bgetline\s*\(\s*(?:std::)?cin\s*,\s*([a-zA-Z_]\w*)\s*\)/g,
+        (_, name) => `${name} = __vcodeReadLine();`);
+
+      // cin.ignore(...) — w modelu tokenowym nowa linia jest po cóż czytany token,
+      // więc ignore jest no-op (zabezpiecza przed odjęciem tokenu przed getline)
+      src = src.replace(/\b(?:std::)?cin\s*\.\s*ignore\s*\([^)]*\)/g, '0;');
+
+      // while / if (cin >> x [&& reszta warunku])
+      src = src.replace(/\b(while|if)\s*\(\s*(?:std::)?cin\s*>>\s*([a-zA-Z_]\w*)\s*([^)]*)\)/g,
+        (match, kw, name, rest) => {
+          const r = rest.trim();
+          if (r.startsWith('>>')) return match; // skojarzone cin >> x >> y w warunku — nie obsługiwane
+          return `${kw} ((${name} = ${readExpr(name)}) !== null${r})`;
+        });
+
+      // cin >> x; oraz cin >> x >> y;
+      src = src.replace(/\b(?:std::)?cin\s*>>\s*([^;]+);/g, (_, expr) => {
+        const parts = expr.split(/\s*>>\s*/).map(s => s.trim());
+        const out = [];
+        for (const p of parts) {
+          out.push(/^[a-zA-Z_]\w*$/.test(p) ? `${p} = ${readExpr(p)}` : p);
+        }
+        return out.join(', ') + ';';
+      });
 
       src = src.replace(/(?:std::)?cout\s*<<\s*([^;]+);/g, (_, expr) => {
         const parts = expr.split('<<').map(p => {
@@ -2115,13 +2199,16 @@ button:hover { background: #0284c7; }`
         })
         .replace(/\b(?:int|double|float|long|bool|string|auto)\s+/g, 'let ');
 
+      // Wynik cout gromadzimy w buforze runu — pokazujemy go dopiero po zakończeniu
+      // programu (przy wielokrotnym uruchomieniu po kolejnych wprowadzeniach danych).
       let buffer = '';
+      const runOutput = [];
       const flushBuffer = () => {
         if (buffer.length > 0) {
           const lines = buffer.split('\n');
           lines.forEach((l, idx) => {
             if (idx === lines.length - 1 && l === '') return;
-            appendOutputLog(`<div class="text-neutral-200 leading-relaxed">${escapeHtml(l)}</div>`);
+            runOutput.push(`<div class="text-neutral-200 leading-relaxed">${escapeHtml(l)}</div>`);
           });
           buffer = '';
         }
@@ -2132,12 +2219,65 @@ button:hover { background: #0284c7; }`
         if (buffer.includes('\n')) flushBuffer();
       };
 
-      const fullJs = `${src}\nif (typeof main === "function") { main(); }`;
-      const runner = new Function('__cout', fullJs);
-      runner(__cout);
-      flushBuffer();
-    }
+      // Konwersja tokena na typ zmiennej (EOF = null)
+      const __vcodeConv = (val, type) => {
+        if (val === null || val === undefined) return null;
+        if (type === 'int' || type === 'long') {
+          const n = parseInt(val, 10);
+          return Number.isNaN(n) ? val : n;
+        }
+        if (type === 'double' || type === 'float') {
+          const n = parseFloat(val);
+          return Number.isNaN(n) ? val : n;
+        }
+        if (type === 'bool') return val !== '0' && val.toLowerCase() !== 'false';
+        return val;
+      };
 
+      const fullJs = `${src}\nif (typeof main === "function") { main(); }`;
+      while (true) {
+        // Każde uruchomienie otrzymuje własn kopię logu danych — program jest
+        // ponownnie wykonywany od początku z pełnym odtwórzeniem dostarczonych linii.
+        const runLines = programInputLog.slice();
+        const runTokens = [];
+        const __vcodeReadToken = () => {
+          if (runTokens.length > 0) return runTokens.shift();
+          while (runLines.length > 0) {
+            const tokens = runLines.shift().split(/\s+/);
+            const first = tokens.shift();
+            if (first !== '') {
+              // Reszta tokenów z tej linii zostaje w kolejce — zapewnia pracę cin >> a >> b
+              for (let i = tokens.length - 1; i >= 0; i--) runTokens.unshift(tokens[i]);
+              return first;
+            }
+          }
+          if (programInputEof) return null;
+          throw { vcodeNeedInput: true, line: false };
+        };
+        const __vcodeReadLine = () => {
+          if (runLines.length > 0) return runLines.shift();
+          if (programInputEof) return null;
+          throw { vcodeNeedInput: true, line: true };
+        };
+        try {
+          const runner = new Function('__cout', '__vcodeConv', '__vcodeReadToken', '__vcodeReadLine', fullJs);
+          runner(__cout, __vcodeConv, __vcodeReadToken, __vcodeReadLine);
+          flushBuffer();
+          runOutput.forEach(html => appendTerminalLine(html));
+          break;
+        } catch (err) {
+          if (err && err.vcodeNeedInput) {
+            const line = await requestProgramInput({ line: err.line });
+            if (line === null) programInputEof = true;
+            runOutput.length = 0;
+            buffer = '';
+            continue;
+          }
+          throw err;
+        }
+      }
+
+    }
     /*************************************************************************
      * 8. PODGLĄD NA ŻYWO (ŁĄCZY WSZYSTKIE PLIKI HTML + CSS + JS)
      *************************************************************************/
@@ -2217,6 +2357,86 @@ button:hover { background: #0284c7; }`
       hist.scrollTop = hist.scrollHeight;
     }
 
+    /* ---- Wejście interakcyjne dla programów (C++: cin/getline, Python: input) ----
+     * Dane wpisywane w terminalu trafiają do programInputLog. Gdy program
+     * potrzebuje kolejnego tokena/linii a log jest wyczerpany, program rzuca błędem
+     * vcodeNeedInput — kierowca pobiera dane od użytkownika i ponownnie uruchomi
+     * program z pełnym odtwórzeniem dostarczonych danych (wynik pokazywany jest
+     * tylko z zakończonego sukcesem uruchomienia). EOF kończy strumień wejścia. */
+    let programInputLog = [];
+    let programInputEof = false;
+
+    function resetProgramInput() {
+      programInputLog = [];
+      programInputEof = false;
+    }
+
+    function showInputPrompt(spec) {
+      return new Promise(resolve => {
+        const hist = document.getElementById('terminalHistory');
+        const row = document.createElement('div');
+        row.className = 'flex items-center space-x-2 my-1';
+
+        const label = document.createElement('span');
+        label.className = 'text-emerald-400 font-semibold shrink-0';
+        label.textContent = 'vcode@project:~$';
+
+        const arrow = document.createElement('span');
+        arrow.className = 'text-sky-400 shrink-0';
+        arrow.textContent = '>';
+
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'flex-1 min-w-0 bg-transparent text-white focus:outline-none selectable-text';
+        input.placeholder = 'Wprowadź dane (Enter = przyjmij)';
+        // Prompt z input("...") — oceniony jako wyrażenie JS z transpilanego kodu
+        if (spec.prompt) {
+          try {
+            const p = String(new Function('return (' + spec.prompt + ')')());
+            if (p) input.placeholder = p;
+          } catch (e) { /* nieprawidłowy prompt — zostaw szablon */ }
+        }
+
+        const eofBtn = document.createElement('button');
+        eofBtn.type = 'button';
+        eofBtn.textContent = 'EOF';
+        eofBtn.className = 'text-amber-300 hover:text-amber-200 text-[10px] px-1.5 shrink-0 rounded hover:bg-amber-300/10 transition';
+
+        row.append(label, arrow, input, eofBtn);
+        hist.appendChild(row);
+        hist.scrollTop = hist.scrollHeight;
+
+        const finish = (value) => {
+          if (!row.isConnected) return;
+          row.remove();
+          resolve(value);
+        };
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') finish(input.value);
+        });
+        eofBtn.addEventListener('click', () => finish(null));
+        // switchBottomTab('terminal') fokusuje polę shell po 40ms — nasz fokusuj później
+        setTimeout(() => input.focus(), 160);
+      });
+    }
+
+    async function requestProgramInput(spec) {
+      switchBottomTab('terminal');
+      while (true) {
+        const line = await showInputPrompt(spec);
+        if (line === null) {
+          programInputEof = true;
+          return null;
+        }
+        // Przy czytaniu tokenów (cin >> x) pusta linia = brak danych — poprośmy ponownie.
+        // Przy liniowym czytaniu (getline / input) pusta linia jest legalnym wynikiem.
+        if (!spec.line && line.trim() === '') continue;
+        programInputLog.push(line);
+        return line;
+      }
+    }
+
+
     function executeTerminalCommand(rawCmd) {
       appendTerminalLine(`<div class="text-white"><span class="text-emerald-400">vcode@project:~$</span> ${escapeHtml(rawCmd)}</div>`);
       if (!rawCmd) return;
@@ -2232,7 +2452,7 @@ button:hover { background: #0284c7; }`
               <div class="text-sky-400 font-semibold">Komendy wieloplikowego terminala Vcode 2.0:</div>
               <div><span class="text-amber-300 w-32 inline-block">touch a.js b.js</span> – tworzy jeden lub wiele nowych plików naraz</div>
               <div><span class="text-amber-300 w-32 inline-block">ls</span> – wyświetla wszystkie pliki w projekcie</div>
-              <div><span class="text-amber-300 w-32 inline-block">run [plik]</span> – uruchamia wskazany lub aktywny plik</div>
+              <div><span class="text-amber-300 w-32 inline-block">run [plik]</span> – uruchamia wskazany lub aktywny plik (C++: cout → terminal, cin = wpisz dane w terminalu)</div>
               <div><span class="text-amber-300 w-32 inline-block">cat &lt;plik&gt;</span> – wypisuje kod wskazanego pliku</div>
               <div><span class="text-amber-300 w-32 inline-block">rm &lt;plik&gt;</span> – usuwa plik z projektu</div>
               <div><span class="text-amber-300 w-32 inline-block">clear</span> – czyści terminal</div>
