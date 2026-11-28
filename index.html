@@ -382,9 +382,12 @@
           <option value="python" class="bg-vcode-sidebar text-white">Python 3 (Multi-File import)</option>
           <option value="java" class="bg-vcode-sidebar text-white">Java</option>
           <option value="cpp" class="bg-vcode-sidebar text-white">C++ (GCC + #include plików)</option>
+          <option value="c" class="bg-vcode-sidebar text-white">C (GCC + printf/scanf)</option>
           <option value="csharp" class="bg-vcode-sidebar text-white">C#</option>
           <option value="go" class="bg-vcode-sidebar text-white">Go</option>
           <option value="rust" class="bg-vcode-sidebar text-white">Rust</option>
+          <option value="lua" class="bg-vcode-sidebar text-white">Lua</option>
+          <option value="assembly" class="bg-vcode-sidebar text-white">Assembly</option>
           <option value="php" class="bg-vcode-sidebar text-white">PHP</option>
           <option value="ruby" class="bg-vcode-sidebar text-white">Ruby</option>
           <option value="swift" class="bg-vcode-sidebar text-white">Swift</option>
@@ -963,6 +966,9 @@
             <button onclick="quickAddOneClick('cs')" class="p-2 rounded bg-vcode-bg hover:bg-white/10 border border-vcode-border text-left"><div class="text-violet-400 font-mono font-semibold text-xs">+ C#</div></button>
             <button onclick="quickAddOneClick('go')" class="p-2 rounded bg-vcode-bg hover:bg-white/10 border border-vcode-border text-left"><div class="text-cyan-400 font-mono font-semibold text-xs">+ Go</div></button>
             <button onclick="quickAddOneClick('rs')" class="p-2 rounded bg-vcode-bg hover:bg-white/10 border border-vcode-border text-left"><div class="text-amber-400 font-mono font-semibold text-xs">+ Rust</div></button>
+            <button onclick="quickAddOneClick('c')" class="p-2 rounded bg-vcode-bg hover:bg-white/10 border border-vcode-border text-left"><div class="text-blue-400 font-mono font-semibold text-xs">+ C</div></button>
+            <button onclick="quickAddOneClick('lua')" class="p-2 rounded bg-vcode-bg hover:bg-white/10 border border-vcode-border text-left"><div class="text-emerald-400 font-mono font-semibold text-xs">+ Lua</div></button>
+            <button onclick="quickAddOneClick('asm')" class="p-2 rounded bg-vcode-bg hover:bg-white/10 border border-vcode-border text-left"><div class="text-orange-400 font-mono font-semibold text-xs">+ Assembly</div></button>
             <button onclick="quickAddOneClick('php')" class="p-2 rounded bg-vcode-bg hover:bg-white/10 border border-vcode-border text-left"><div class="text-purple-400 font-mono font-semibold text-xs">+ PHP</div></button>
             <button onclick="quickAddOneClick('rb')" class="p-2 rounded bg-vcode-bg hover:bg-white/10 border border-vcode-border text-left"><div class="text-rose-400 font-mono font-semibold text-xs">+ Ruby</div></button>
             <button onclick="quickAddOneClick('swift')" class="p-2 rounded bg-vcode-bg hover:bg-white/10 border border-vcode-border text-left"><div class="text-orange-400 font-mono font-semibold text-xs">+ Swift</div></button>
@@ -1459,13 +1465,16 @@ button:hover { background: #0284c7; }`
      *************************************************************************/
     const LANGUAGES = {
       javascript: { label: 'JavaScript', exts: ['js'], icon: 'fa-brands fa-js text-yellow-400', aceMode: 'ace/mode/javascript', runnable: true },
-      typescript:  { label: 'TypeScript',  exts: ['ts'],  icon: 'fa-solid fa-code text-blue-300',      aceMode: 'ace/mode/typescript' },
+      typescript:  { label: 'TypeScript',  exts: ['ts'],  icon: 'fa-solid fa-code text-blue-300',      aceMode: 'ace/mode/typescript', runnable: true },
       python:      { label: 'Python',      exts: ['py'],  icon: 'fa-brands fa-python text-sky-400',   aceMode: 'ace/mode/python', runnable: true },
-      java:        { label: 'Java',        exts: ['java'], icon: 'fa-brands fa-java text-rose-400',   aceMode: 'ace/mode/java' },
+      java:        { label: 'Java',        exts: ['java'], icon: 'fa-brands fa-java text-rose-400',   aceMode: 'ace/mode/java', runnable: true },
       cpp:         { label: 'C++',         exts: ['cpp', 'cc', 'cxx', 'hpp', 'h'], icon: 'fa-solid fa-file-code text-blue-400', aceMode: 'ace/mode/c_cpp', runnable: true },
+      c:           { label: 'C',           exts: ['c', 'h'], icon: 'fa-solid fa-file-code text-blue-400', aceMode: 'ace/mode/c_cpp', runnable: true },
       csharp:      { label: 'C#',          exts: ['cs'],  icon: 'fa-brands fa-csharp text-violet-400', aceMode: 'ace/mode/csharp' },
       go:          { label: 'Go',          exts: ['go'],  icon: 'fa-brands fa-golang text-cyan-400',  aceMode: 'ace/mode/golang' },
-      rust:        { label: 'Rust',        exts: ['rs'],  icon: 'fa-solid fa-code-simple text-amber-400', aceMode: 'ace/mode/rust' },
+      rust:        { label: 'Rust',        exts: ['rs'],  icon: 'fa-solid fa-code-simple text-amber-400', aceMode: 'ace/mode/rust', runnable: true },
+      lua:         { label: 'Lua',         exts: ['lua'], icon: 'fa-solid fa-dragon text-emerald-400', aceMode: 'ace/mode/lua', runnable: true },
+      assembly:    { label: 'Assembly',    exts: ['asm', 's'], icon: 'fa-solid fa-microchip text-orange-400', aceMode: 'ace/mode/assembly', runnable: true },
       php:         { label: 'PHP',         exts: ['php'], icon: 'fa-brands fa-php text-purple-400',   aceMode: 'ace/mode/php' },
       ruby:        { label: 'Ruby',        exts: ['rb'],  icon: 'fa-brands fa-ruby text-rose-400',    aceMode: 'ace/mode/ruby' },
       swift:       { label: 'Swift',       exts: ['swift'], icon: 'fa-solid fa-code text-orange-400', aceMode: 'ace/mode/swift' },
@@ -1713,8 +1722,14 @@ button:hover { background: #0284c7; }`
     // Domyślny plik startowy dla języków uruchamianych przez runtime
     const ENV_DEFAULT_FILE = {
       javascript: 'main.js',
+      typescript: 'main.ts',
       python: 'algorytm.py',
       cpp: 'main.cpp',
+      c: 'main.c',
+      java: 'Main.java',
+      rust: 'main.rs',
+      lua: 'main.lua',
+      assembly: 'main.asm',
       html: 'index.html'
     };
 
@@ -1740,7 +1755,7 @@ button:hover { background: #0284c7; }`
           return;
         }
         // Brak pliku tego języku — utwórz starter i otwórz go (naprawa dodawania/pisania).
-        const fname = `${env}.${lang.exts[0]}`;
+        const fname = ENV_DEFAULT_FILE[env] || `${env}.${lang.exts[0]}`;
         createMultipleFilesFromString(fname, lang.exts[0]);
         showToast(`Utworzono starter języka ${lang.label}: ${fname}`);
       }
@@ -1796,6 +1811,24 @@ button:hover { background: #0284c7; }`
       // ---- Rust ----
       if (meta.lang === 'rust') {
         return `// Plik Rust: ${fname}\nfn main() {\n    println!("Uruchomiono plik ${fname}!");\n}\n`;
+      }
+
+      // ---- C ----
+      if (meta.lang === 'c') {
+        if (fname.endsWith('.h')) {
+          return `// Plik nagłówkowy C: ${fname}\n// Dołącz go w main.c pisząc: #include "${fname}"\n\nint funkcja_${base}(int x) {\n    return x * 10;\n}\n`;
+        }
+        return `// Plik źródłowy C: ${fname}\n#include <stdio.h>\n\nint main(void) {\n    printf("Uruchomiono plik ${fname}!\\n");\n    return 0;\n}\n`;
+      }
+
+      // ---- Lua ----
+      if (meta.lang === 'lua') {
+        return `-- Plik Lua: ${fname}\n-- Uruchomienie: naciśnij Ctrl+Enter.\n\nfunction info_${base}()\n    return "Moduł ${fname} (Lua) gotowy do pracy!"\nend\n\nprint(info_${base}())\n`;
+      }
+
+      // ---- Assembly ----
+      if (meta.lang === 'assembly') {
+        return `; Plik assemblera: ${fname}\n; Uruchomienie: naciśnij Ctrl+Enter.\n; Dialekt Vcode: rejestry A,B,C,D,X,Y,Z, RAM/stos, INPUT/PRINT/HALT.\n\nMOV A, 5\nMOV B, 3\nADD A, B\nPRINT A\nHALT\n`;
       }
 
       // ---- PHP ----
@@ -1930,6 +1963,7 @@ button:hover { background: #0284c7; }`
     function quickAddOneClick(ext) {
       const prefixMap = {
         js: 'skrypt', ts: 'modul', py: 'modul', java: 'klasa', cpp: 'program', h: 'naglowek',
+        c: 'program', lua: 'skrypt', asm: 'program',
         cs: 'klasa', go: 'program', rs: 'program', php: 'skrypt', rb: 'skrypt',
         swift: 'program', kt: 'program', sh: 'skrypt', sql: 'zapytanie',
         md: 'dokument', yml: 'konfig', xml: 'dokument', ini: 'konfig',
@@ -2173,8 +2207,8 @@ button:hover { background: #0284c7; }`
       const meta = getFileMeta(filename);
       const code = fileObj.content;
 
-      // C++ komunikuje się z użytkownikiem przez terminal (cout → terminal, cin → wprowadzanie danych)
-      const isCpp = meta.lang === 'cpp';
+      // C i C++ komunikują się z użytkownikiem przez terminal (cout/printf → terminal, cin/scanf → wprowadzanie danych)
+      const isCpp = meta.lang === 'cpp' || meta.lang === 'c';
       const logOut = isCpp ? appendTerminalLine : appendOutputLog;
 
       switchBottomTab(isCpp ? 'terminal' : 'output');
@@ -2193,16 +2227,26 @@ button:hover { background: #0284c7; }`
       try {
         if (meta.lang === 'javascript') {
           executeMultiFileJavaScript(filename);
+        } else if (meta.lang === 'typescript') {
+          executeMultiFileTypeScript(filename);
         } else if (meta.lang === 'python') {
           await executeMultiFilePython(code);
-        } else if (meta.lang === 'cpp') {
-          await executeMultiFileCpp(code, filename);
+        } else if (meta.lang === 'cpp' || meta.lang === 'c') {
+          await executeMultiFileCpp(code, filename, meta.lang === 'c' ? 'c' : 'cpp');
+        } else if (meta.lang === 'java') {
+          executeMultiFileJava(code);
+        } else if (meta.lang === 'rust') {
+          executeMultiFileRust(code);
+        } else if (meta.lang === 'lua') {
+          executeMultiFileLua(code);
+        } else if (meta.lang === 'assembly') {
+          runAssembly(code);
         } else if (meta.lang === 'html' || meta.lang === 'css') {
           refreshLivePreview();
           if (!state.livePreviewOpen) toggleLivePreview();
           appendOutputLog(`<div class="text-emerald-400">✔ Zbudowano i odświeżono projekt wieloplikowy HTML/CSS/JS w oknie Live Preview.</div>`);
         } else {
-          // Języki bez runtime w przeglądarce (Java, C#, Go, Rust, PHP, ...):
+          // Języki bez runtime w przeglądarce (C#, Go, PHP, Ruby, Swift, Kotlin, ...):
           // podświetlanie i pisanie działają, uruchomienie wymaga kompilatora/interpretatora.
           const langLabel = LANGUAGES[meta.lang] ? LANGUAGES[meta.lang].label : meta.label;
           appendOutputLog(`<div class="text-amber-300 leading-relaxed">
@@ -2250,7 +2294,8 @@ button:hover { background: #0284c7; }`
         .replace(/import\s+\{([^}]+)\}\s+from\s+['"]([^'"]+)['"]\s*;?/g, 'const {$1} = require("$2");')
         .replace(/import\s+([a-zA-Z0-9_]+)\s+from\s+['"]([^'"]+)['"]\s*;?/g, 'const $1 = require("$2");')
         .replace(/export\s+function\s+([a-zA-Z0-9_]+)/g, 'exports.$1 = function $1')
-        .replace(/export\s+const\s+([a-zA-Z0-9_]+)\s*=/g, 'exports.$1 =');
+        .replace(/export\s+const\s+([a-zA-Z0-9_]+)\s*=/g, 'exports.$1 =')
+        .replace(/export\s*\{([^}]+)\}\s*;?/g, (m, names) => `module.exports = {${names}};`);
     }
 
     function executeMultiFileJavaScript(entryFilename) {
@@ -2460,6 +2505,461 @@ button:hover { background: #0284c7; }`
       }
 
     }
+
+    /*************************************************************************
+     * 7D. TRANSPILERS + SILNIKI DLA: TypeScript, Lua, Java, Rust, Assembly
+     * (rzeczywiste uruchomienie w przeglądarce — transpilujemy do JS i wykonujemy)
+     *************************************************************************/
+
+    // ---- Wspólny runner: wykonuje transponowany JS z konsolą i helpers ----
+    function runTranspiledProgram(jsCode, label) {
+      const customConsole = {
+        log: (...args) => appendOutputLog(`<div class="text-neutral-200 leading-relaxed">${escapeHtml(args.map(formatJsValue).join(' '))}</div>`),
+        info: (...args) => appendOutputLog(`<div class="text-sky-300 leading-relaxed">${escapeHtml(args.map(formatJsValue).join(' '))}</div>`),
+        warn: (...args) => appendOutputLog(`<div class="text-amber-300 leading-relaxed">${escapeHtml(args.map(formatJsValue).join(' '))}</div>`),
+        error: (...args) => appendOutputLog(`<div class="text-rose-400 leading-relaxed">${escapeHtml(args.map(formatJsValue).join(' '))}</div>`)
+      };
+      // Helpers dla języków z formatowaniem (Rust println!/print!)
+      const __vcodePrintln = (fmt, ...args) => {
+        let s = String(fmt);
+        args.forEach(a => { s = s.replace('{}', formatJsValue(a)); });
+        customConsole.log(s);
+      };
+      const __vcodePrint = (fmt, ...args) => {
+        let s = String(fmt);
+        args.forEach(a => { s = s.replace('{}', formatJsValue(a)); });
+        customConsole.log(s);
+      };
+      const fn = new Function('console', '__vcodePrintln', '__vcodePrint', jsCode);
+      fn(customConsole, __vcodePrintln, __vcodePrint);
+    }
+
+    /* --- TypeScript → JavaScript (usuwanie typizacji) --- */
+    function transpileTypeScriptToJs(tsCode) {
+      let src = tsCode;
+      // Wzorzec typu z lookahead-em — nie pożeraje spacji przed = ; ) itd.
+      const TYPE = '[A-Za-z0-9_$<>[\\],.|&\\s]+?';
+      const ANCHOR = '(?=\\s*(?:=|;|,|\\)|\\}|\\n|$|\\.))';
+
+      // Usuń bloki: interface / type / declare / enum (jednopoziomowe)
+      src = src.replace(/^\s*interface\s+\w+\s*\{[^}]*\}\s*$/gm, '');
+      src = src.replace(/^\s*type\s+\w+\s*=[^;]*;?\s*$/gm, '');
+      src = src.replace(/^\s*declare\s+[^;]*;?\s*$/gm, '');
+      src = src.replace(/^\s*enum\s+\w+\s*\{[^}]*\}\s*$/gm, '');
+
+      // 'as Type'
+      src = src.replace(new RegExp('\\s+as\\s+' + TYPE + ANCHOR, 'g'), '');
+      // const/let/var x: Type = ...
+      src = src.replace(new RegExp('\\b(const|let|var)\\s+([a-zA-Z_$][\\w$]*)\\s*:\\s*' + TYPE + ANCHOR, 'g'), '$1 $2');
+      // Parametry funkcji: (x: number, y: string) -> (x, y)
+      src = src.replace(/\(([^()]*)\)/g, (m, inner) => {
+        const s = inner.replace(new RegExp('([a-zA-Z_$][\\w$]*)\\s*:\\s*' + TYPE + ANCHOR, 'g'), '$1');
+        return '(' + s + ')';
+      });
+      // Zwrot funkcji: ): Type { -> ){
+      src = src.replace(new RegExp('\\)\\s*:\\s*' + TYPE + '(?=\\s*\\{)', 'g'), ')');
+      src = src.replace(new RegExp('\\)\\s*:\\s*' + TYPE + '(?=\\s*;)', 'g'), ')');
+      // Pole: x: Type = ...
+      src = src.replace(new RegExp('\\b([a-zA-Z_$][\\w$]*)\\s*:\\s*' + TYPE + ANCHOR + '\\s*=', 'g'), '$1 =');
+      return src;
+    }
+
+    // TypeScript uruchomia się jak JS (z require/import), po transpile typu
+    function executeMultiFileTypeScript(entryFilename) {
+      const moduleCache = {};
+      const customConsole = {
+        log: (...args) => appendOutputLog(`<div class="text-neutral-200 leading-relaxed">${escapeHtml(args.map(formatJsValue).join(' '))}</div>`),
+        info: (...args) => appendOutputLog(`<div class="text-sky-300 leading-relaxed">${escapeHtml(args.map(formatJsValue).join(' '))}</div>`),
+        warn: (...args) => appendOutputLog(`<div class="text-amber-300 leading-relaxed">${escapeHtml(args.map(formatJsValue).join(' '))}</div>`),
+        error: (...args) => appendOutputLog(`<div class="text-rose-400 leading-relaxed">${escapeHtml(args.map(formatJsValue).join(' '))}</div>`)
+      };
+      function customRequire(rawPath) {
+        let cleanName = rawPath.replace(/^\.\//, '').trim();
+        if (!state.files[cleanName] && state.files[cleanName + '.ts']) cleanName += '.ts';
+        if (!state.files[cleanName] && state.files[cleanName + '.js']) cleanName += '.js';
+        if (!state.files[cleanName]) throw new Error(`Nie znaleziono pliku modułu '${rawPath}' w drzewie projektu Vcode.`);
+        if (moduleCache[cleanName]) return moduleCache[cleanName].exports;
+        if (cleanName.endsWith('.json')) return JSON.parse(state.files[cleanName].content);
+        const moduleObj = { exports: {} };
+        moduleCache[cleanName] = moduleObj;
+        const transformed = transpileEsImportsToCommonJS(transpileTypeScriptToJs(state.files[cleanName].content));
+        const fn = new Function('require', 'module', 'exports', 'console', `"use strict";\n${transformed}`);
+        fn(customRequire, moduleObj, moduleObj.exports, customConsole);
+        return moduleObj.exports;
+      }
+      customRequire(entryFilename);
+    }
+
+    /* --- Lua → JavaScript --- */
+    function transpileLuaToJs(luaCode) {
+      const lines = luaCode.split('\n');
+      const js = [];
+      let depth = 0;
+      const closeOne = () => { if (depth > 0) { depth--; js.push('}'); } };
+      const openOne = () => { depth++; };
+      for (let raw of lines) {
+        let line = raw.replace(/--[^\n]*$/, '');
+        if (!line.trim()) continue;
+
+        if (/^\s*end\s*$/.test(line)) { closeOne(); continue; }
+        if (/^\s*elseif\b/.test(line)) {
+          const m = line.match(/^\s*elseif\b\s*(.*?)\bthen\b\s*$/);
+          js.push(m ? `} else if (${m[1].trim()}) {` : line.replace(/^\s*elseif\b/, '} else if').replace(/\bthen\b/g, '') + ' {');
+          continue;
+        }
+        if (/^\s*else\s*$/.test(line)) {
+          js.push('} else {');
+          continue;
+        }
+        if (/^\s*until\b/.test(line)) {
+          // do-while: zamykamy blok i dodajemy while(!warunek)
+          closeOne();
+          const cond = line.replace(/^\s*until\b\s*/, '').trim();
+          js.push(`while (!(${cond}));`);
+          continue;
+        }
+
+        // Bloki jednolinijkowe z end na końcu: if/for/while/function ... end
+        if (/^\s*(if|for|while|function)\b.*\bend\s*$/.test(line)) {
+          if (/^\s*for\b/.test(line)) {
+            const m = line.match(/^\s*for\s+([a-zA-Z_]\w*)\s*=\s*([^,]+),\s*([^,]+?)(?:\s*,\s*([^ ]+?))?\s*do\s*(.*?)\s*end\s*$/);
+            if (m) {
+              const [, v, a, b, step, body] = m;
+              const st = (step && step.trim()) || '1';
+              js.push(`for (let ${v} = ${a}; ${v} <= ${b}; ${v} += ${st}) { ${body}; }`);
+              continue;
+            }
+          }
+          if (/^\s*function\b/.test(line)) {
+            const m = line.match(/^\s*function\s+([a-zA-Z_]\w*)\s*\(([^)]*)\)\s*(.*?)\s*end\s*$/);
+            if (m) {
+              js.push(`function ${m[1]}(${m[2]}) { ${m[3]}; }`);
+              continue;
+            }
+            const m2 = line.match(/^\s*function\s+([a-zA-Z_]\w*)\s*(.*?)\s*end\s*$/);
+            if (m2) {
+              js.push(`function ${m2[1]}() { ${m2[2]}; }`);
+              continue;
+            }
+          }
+          if (/^\s*if\b/.test(line)) {
+            line = line
+              .replace(/^\s*if\b\s*(.*?)\bthen\b/, (mm, c) => 'if (' + c.trim() + ') {')
+              .replace(/\bthen\b/g, '{')
+              .replace(/\bend\s*$/, '}')
+              .replace(/\belse\b/g, '} else {');
+            js.push(line.endsWith('}') ? line : line + ';');
+            continue;
+          }
+          if (/^\s*while\b/.test(line)) {
+            line = line
+              .replace(/^\s*while\b\s*(.*?)\bdo\b/, (mm, c) => 'while (' + c.trim() + ') {')
+              .replace(/\bdo\b/g, '{')
+              .replace(/\bend\s*$/, '}');
+            js.push(line.endsWith('}') ? line : line + ';');
+            continue;
+          }
+        }
+
+        // Wielowliniowe bloki
+        let isBlock = false;
+        if (/^\s*function\b/.test(line)) {
+          isBlock = true; line = line + ' {';
+        } else if (/^\s*if\b/.test(line)) {
+          isBlock = true;
+          const m = line.match(/^\s*if\b\s*(.*?)\bthen\b\s*$/);
+          line = m ? `if (${m[1].trim()}) {` : line.replace(/\bthen\b/g, '') + ' {';
+        } else if (/^\s*for\b/.test(line)) {
+          isBlock = true;
+          const m = line.match(/^\s*for\s+([a-zA-Z_]\w*)\s*=\s*([^,]+),\s*([^,]+?)(?:\s*,\s*([^ ]+?))?\s*do\s*$/);
+          if (m) {
+            const [, v, a, b, step] = m;
+            const st = (step && step.trim()) || '1';
+            line = `for (let ${v} = ${a}; ${v} <= ${b}; ${v} += ${st}) {`;
+          } else {
+            line = line.replace(/\bdo\b/g, '') + ' {';
+          }
+        } else if (/^\s*while\b/.test(line)) {
+          isBlock = true;
+          const m = line.match(/^\s*while\b\s*(.*?)\bdo\b\s*$/);
+          line = m ? `while (${m[1].trim()}) {` : line.replace(/\bdo\b/g, '') + ' {';
+        } else if (/^\s*repeat\b/.test(line)) {
+          const m = line.match(/^\s*repeat\b\s*(.*?)\s*until\s*(.+)$/);
+          if (m) {
+            js.push(`do { ${m[1]}; } while (!(${m[2]}));`);
+            continue;
+          }
+          js.push('do {');
+          openOne();
+          continue;
+        }
+
+        line = line
+          .replace(/\blocal\s+function\b/g, 'function')
+          .replace(/\blocal\s+/g, 'let ')
+          .replace(/\band\b/g, '&&')
+          .replace(/\bor\b/g, '||')
+          .replace(/\bnot\s+/g, '!')
+          .replace(/\bnil\b/g, 'null')
+          .replace(/\.\.\s*/g, '+ ')
+          .replace(/\bprint\s*\(/g, 'console.log(');
+        if (isBlock) { openOne(); }
+        js.push(line.endsWith('{') ? line : line + ';');
+      }
+      while (depth > 0) closeOne();
+      return js.join('\n');
+    }
+
+    /* --- Java → JavaScript --- */
+    // Przypisz metody klasy na prototype (now Foo().metoda()), zwalniając metody statyczne i main
+    function attachJavaClassMethods(src) {
+      // Znajdź otwarcia klas i zastąp markerem z nazwą
+      const reClass = /\b(?:public\s+)?(?:final\s+|abstract\s+)?class\s+(\w+)\s*\{/g;
+      const positions = [];
+      let m;
+      while ((m = reClass.exec(src))) positions.push({ name: m[1], idx: m.index, len: m[0].length });
+      for (let i = positions.length - 1; i >= 0; i--) {
+        const p = positions[i];
+        src = src.slice(0, p.idx) + '{/*__VC:' + p.name + '*/' + src.slice(p.idx + p.len);
+      }
+      // Przeskanuj z śledzeniem głębokości — metody wewnątrz klasy trafiają na prototype
+      let depth = 0;
+      const stack = [];
+      let out = '';
+      let i = 0;
+      while (i < src.length) {
+        const c = src[i];
+        if (c === '{') {
+          const rest = src.slice(i);
+          const mm = rest.match(/^\{\/\*__VC:(\w+)\*\//);
+          if (mm) {
+            depth++;
+            stack.push({ name: mm[1], depth });
+            // Zawsze tworzymy funkcję klasy (konstruktor w klasie nadpisuje tę zamiastniczkę)
+            out += 'function ' + mm[1] + '() {}';
+            out += '{';
+            i += mm[0].length;
+            continue;
+          }
+          depth++;
+          out += c;
+          i++;
+          continue;
+        }
+        if (c === '}') {
+          if (depth > 0) depth--;
+          while (stack.length && stack[stack.length - 1].depth > depth) stack.pop();
+          out += c;
+          i++;
+          continue;
+        }
+        const rest = src.slice(i);
+        const fm = rest.match(/^function\s+([a-zA-Z_]\w*)\s*\(/);
+        if (fm && stack.length > 0) {
+          const toBrace = src.slice(i, src.indexOf('{', i));
+          const isStatic = toBrace.includes('/*__VC_STATIC*/');
+          const cls = stack[stack.length - 1].name;
+          if (!isStatic && fm[1] !== 'main' && fm[1] !== cls) {
+            out += cls + '.prototype.' + fm[1] + ' = function ' + fm[1] + '(';
+            i += fm[0].length;
+            continue;
+          }
+        }
+        out += c;
+        i++;
+      }
+      return out;
+    }
+
+    function transpileJavaToJs(javaCode) {
+      let src = javaCode;
+      src = src.replace(/System\.out\.println\s*\(/g, 'console.log(');
+      src = src.replace(/System\.out\.print\s*\(/g, 'console.log(');
+      // public static void main(String[] args) { -> function main(args) {
+      src = src.replace(/\bpublic\s+static\s+void\s+main\s*\(\s*String\s*\[\]\s*[a-zA-Z_]\w*\s*\)\s*\{/g, 'function main(args) {');
+      // inne metody: [modyfikatory] <typ> name(params) {
+      src = src.replace(/\b(public|private|protected)?\s*(static\s+)?(final\s+)?(void|int|double|float|long|boolean|String|char|byte|short)\s+([a-zA-Z_]\w*)\s*\(([^)]*)\)\s*\{/g,
+        (m, pub, st, fin, type, name, params) => {
+          const p = params.split(',').map(p => p.trim()
+            .replace(/^(?:final\s+)?(?:int|double|float|long|boolean|String|char|byte|short)\s*\*?\s*(?:\[\s*\])?\s*/, '')).join(', ');
+          return `function ${name}(${p})${st ? ' /*__VC_STATIC*/' : ''} {`;
+        });
+      // konstruktory: public Foo(...) { / private Bar(...) {
+      src = src.replace(/\b(public|private|protected)?\s*(static\s+)?([A-Z_]\w*)\s*\(([^)]*)\)\s*\{/g,
+        (m, pub, st, name, params) => {
+          const p = params.split(',').map(p => p.trim()
+            .replace(/^(?:final\s+)?(?:int|double|float|long|boolean|String|char|byte|short)\s*\*?\s*(?:\[\s*\])?\s*/, '')).join(', ');
+          return `function ${name}(${p})${st ? ' /*__VC_STATIC*/' : ''} {`;
+        });
+      // Metody instancji trafiają na prototype klasy (przed usunięciem deklaracji klasy)
+      src = attachJavaClassMethods(src);
+      // klasy: public class Name { / class Name { -> {
+      src = src.replace(/\bpublic\s+(final\s+|abstract\s+)?class\s+\w+\s*(\{)?/g, (m, mod, br) => br ? '{' : '');
+      src = src.replace(/\b(final\s+|abstract\s+)?class\s+\w+\s*(\{)?/g, (m, mod, br) => br ? '{' : '');
+      // for (int i = ...) -> for (let i = ...)
+      src = src.replace(/\bfor\s*\(\s*(int|long|double|float)\s+/g, 'for (let ');
+      // zmienne: int x = / int x; / String x =
+      src = src.replace(/\b(int|long|double|float|boolean|String|char|byte|short)\s+([a-zA-Z_]\w*)\s*=/g, 'let $2 =');
+      src = src.replace(/\b(int|long|double|float|boolean|String|char|byte|short)\s+([a-zA-Z_]\w*)\s*;/g, 'let $2;');
+      // zmienne tipu klasy: Calc c = ... / Calc c;
+      src = src.replace(/\b([A-Z_]\w*)\s+([a-zA-Z_]\w*)\s*=/g, 'let $2 =');
+      src = src.replace(/\b([A-Z_]\w*)\s+([a-zA-Z_]\w*)\s*;/g, 'let $2;');
+      // final / public / private / protected w środku -> usun
+      src = src.replace(/\b(public|private|protected|final|static)\s+(?!class|void|int|double|float|long|boolean|String|char|byte|short|function)/g, '');
+      return src;
+    }
+
+    /* --- Rust → JavaScript --- */
+    function transpileRustToJs(rustCode) {
+      let src = rustCode;
+      src = src.replace(/\bprintln!\s*\(/g, '__vcodePrintln(');
+      src = src.replace(/\bprint!\s*\(/g, '__vcodePrint(');
+      // zakresy: for i in 1..10 { -> for (let i = 1; i < 10; i++) {
+      src = src.replace(/\bfor\s+([a-zA-Z_]\w*)\s+in\s+([a-zA-Z0-9_]+)\s*\.\.\s*([a-zA-Z0-9_]+)\s*\{/g,
+        (m, v, a, b) => `for (let ${v} = ${a}; ${v} < ${b}; ${v}++) {`);
+      src = src.replace(/\bfor\s+([a-zA-Z_]\w*)\s+in\s+([a-zA-Z0-9_]+)\s*\.\.=\s*([a-zA-Z0-9_]+)\s*\{/g,
+        (m, v, a, b) => `for (let ${v} = ${a}; ${v} <= ${b}; ${v}++) {`);
+      // fn name(params) [-> T] { -> function name(params) {  (usuń typy parametrów i zwrotu)
+      src = src.replace(/\bfn\s+([a-zA-Z_]\w*)\s*\(([^)]*)\)\s*(?:->\s*[^{]+?)?\s*\{/g, (m, name, params) => {
+        const p = params.split(',').map(p => p.trim()
+          .replace(/^&?\s*mut\s+/, '')
+          .replace(/^([a-zA-Z_]\w*)\s*:\s*.*$/, '$1')).join(', ');
+        return `function ${name}(${p}) {`;
+      });
+      // Ciało funkcji z wyrażeniem zwierakanym (Rust: fn f() { a + b }) -> dodaj return
+      src = src.replace(/function ([a-zA-Z_]\w*)\(([^)]*)\) \{([^{}]+)\}/g, (m, name, params, body) => {
+        const t = body.trim();
+        if (!t || t.includes(';') || /^(let|if|for|while|match|println|print|break|continue|return|static)\b/.test(t)) return m;
+        return `function ${name}(${params}) { return ${t}; }`;
+      });
+      // let mut x = -> let x = ;  let x: T = -> let x =
+      src = src.replace(/\blet\s+mut\s+/g, 'let ');
+      src = src.replace(/\blet\s+([a-zA-Z_]\w*)\s*:\s*[^=]+=/g, 'let $1 =');
+      // while COND { -> while (COND) {
+      src = src.replace(/\bwhile\s+([^{]+?)\s*\{/g, 'while ($1) {');
+      return src;
+    }
+
+    /* --- Assembler + interpreter (zredukowany dialekt x86-podobny) --- */
+    function runAssembly(asmCode) {
+      // Zredukowany dialekt assemblera x86-podobny: rejestry, RAM, stos, warunkowy przeskuw,
+      // CALL/RET, INPUT/PRINT/HALT.
+      const regs = { A: 0, B: 0, C: 0, D: 0, H: 0, L: 0, M: 0, X: 0, Y: 0, Z: 0, SP: 0, IP: 0,
+        AX: 0, BX: 0, CX: 0, DX: 0, AL: 0, BL: 0, CL: 0, DL: 0, AH: 0, BH: 0, CH: 0, DH: 0 };
+      const mem = new Array(256).fill(0);
+      const stack = [];
+      const flags = { zero: false, less: false };
+      const out = [];
+      const lines = asmCode.split('\n').map(l => l.replace(/;.*$|\/\/.*$/, '').trim()).filter(Boolean);
+
+      // Pas 1: labele
+      const labels = {};
+      let addr = 0;
+      const parsed = [];
+      for (const line of lines) {
+        const lblMatch = line.match(/^([a-zA-Z_]\w*)\s*:\s*(.*)$/);
+        if (lblMatch) {
+          labels[lblMatch[1]] = addr;
+          const rest = lblMatch[2].trim();
+          if (rest) parsed.push({ raw: rest });
+          addr++;
+          continue;
+        }
+        parsed.push({ raw: line });
+        addr++;
+      }
+
+      const valueOf = (tok) => {
+        tok = String(tok).trim();
+        if (/^-?\d+$/.test(tok)) return parseInt(tok, 10);
+        if (tok in regs) return regs[tok];
+        if (tok in labels) return labels[tok]; // odwołanie do labelu jako wartości
+        return 0;
+      };
+
+      // Pas 2: interpretacja
+      let ip = 0;
+      const setReg = (r, v) => { if (r in regs) regs[r] = v; };
+
+      while (ip < parsed.length) {
+        const instr = parsed[ip];
+        const parts = instr.raw.split(/[,\s]+/).filter(Boolean);
+        const op = (parts[0] || '').toUpperCase();
+        let r, v;
+
+        switch (op) {
+          case 'MOV': r = parts[1]; setReg(r, valueOf(parts[2] || '0')); break;
+          case 'ADD': r = parts[1]; setReg(r, regs[r] + valueOf(parts[2] || '0')); break;
+          case 'SUB': r = parts[1]; setReg(r, regs[r] - valueOf(parts[2] || '0')); break;
+          case 'MUL': r = parts[1]; setReg(r, regs[r] * valueOf(parts[2] || '0')); break;
+          case 'DIV': r = parts[1]; v = valueOf(parts[2] || '1'); setReg(r, v ? Math.trunc(regs[r] / v) : 0); break;
+          case 'MOD': r = parts[1]; v = valueOf(parts[2] || '1'); setReg(r, v ? regs[r] % v : 0); break;
+          case 'INC': r = parts[1]; setReg(r, regs[r] + 1); break;
+          case 'DEC': r = parts[1]; setReg(r, regs[r] - 1); break;
+          case 'NEG': r = parts[1]; setReg(r, -regs[r]); break;
+          case 'SHL': r = parts[1]; setReg(r, regs[r] << (valueOf(parts[2] || '1') & 31)); break;
+          case 'SHR': r = parts[1]; setReg(r, regs[r] >>> (valueOf(parts[2] || '1') & 31)); break;
+          case 'AND': r = parts[1]; setReg(r, regs[r] & valueOf(parts[2] || '0')); break;
+          case 'OR': r = parts[1]; setReg(r, regs[r] | valueOf(parts[2] || '0')); break;
+          case 'XOR': r = parts[1]; setReg(r, regs[r] ^ valueOf(parts[2] || '0')); break;
+          case 'NOT': r = parts[1]; setReg(r, ~regs[r]); break;
+          case 'CMP': {
+            const left = valueOf(parts[1] || '0');
+            const right = valueOf(parts[2] || '0');
+            flags.zero = (left === right); flags.less = (left < right); break;
+          }
+          case 'JMP': ip = labels[parts[1]]; continue;
+          case 'JZ': case 'JE': if (flags.zero) { ip = labels[parts[1]]; continue; } break;
+          case 'JNZ': case 'JNE': if (!flags.zero) { ip = labels[parts[1]]; continue; } break;
+          case 'JG': if (!flags.zero && !flags.less) { ip = labels[parts[1]]; continue; } break;
+          case 'JL': if (flags.less) { ip = labels[parts[1]]; continue; } break;
+          case 'CALL': stack.push(ip + 1); ip = labels[parts[1]]; continue;
+          case 'RET': if (stack.length) { ip = stack.pop(); continue; } break;
+          case 'PUSH': stack.push(valueOf(parts[1] || '0')); break;
+          case 'POP': r = parts[1]; if (stack.length) setReg(r, stack.pop()); break;
+          case 'LOAD': r = parts[1]; setReg(r, mem[valueOf(parts[2] || '0')] || 0); break;
+          case 'STORE': mem[valueOf(parts[1] || '0')] = valueOf(parts[2] || '0'); break;
+          case 'INPUT': {
+            r = parts[1];
+            const raw = programInputLog.length ? programInputLog.shift() : null;
+            setReg(r, raw !== null && raw !== undefined ? parseInt(String(raw).trim(), 10) || 0 : 0);
+            break;
+          }
+          case 'PRINT': {
+            const arg = parts.slice(1).join(' ').trim();
+            if (arg.startsWith('"')) {
+              // literal: PRINT "Hello World"
+              out.push(arg.replace(/^"|"$/g, ''));
+            } else {
+              out.push(String(valueOf(arg || '0')));
+            }
+            break;
+          }
+          case 'HALT': ip = parsed.length; break;
+          case 'NOP': break;
+          default:
+            // Nieznana instrukcja — ignoruj
+            break;
+        }
+        ip++;
+      }
+
+      out.forEach(line => appendOutputLog(`<div class="text-neutral-200 leading-relaxed">${escapeHtml(line)}</div>`));
+    }
+
+    /* --- Lua / Java / Rust: transpile + wykonaj --- */
+    function executeMultiFileLua(luaCode) {
+      runTranspiledProgram(transpileLuaToJs(luaCode), 'Lua');
+    }
+    function executeMultiFileJava(javaCode) {
+      // Java: po transpile do JS wywołaj metodę main()
+      runTranspiledProgram(transpileJavaToJs(javaCode) + '\nif (typeof main === "function") { main([]); }', 'Java');
+    }
+    function executeMultiFileRust(rustCode) {
+      // Rust: po transpile do JS wywołaj funkcję main()
+      runTranspiledProgram(transpileRustToJs(rustCode) + '\nif (typeof main === "function") { main(); }', 'Rust');
+    }
+
     /* --- 7C. Wieloplikowy Kompilator C++ (rozwiązywanie #include "plik.h" z drzewa projektu) --- */
     function resolveCppIncludes(cppCode, visited = new Set()) {
       return cppCode.replace(/^\s*#include\s+"([^"]+)"\s*$/gm, (_, includedFile) => {
@@ -2473,8 +2973,9 @@ button:hover { background: #0284c7; }`
       });
     }
 
-    async function executeMultiFileCpp(cppCode, filename) {
-      appendTerminalLine(`<div class="text-sky-400/90 text-[11px]">$ g++ ${escapeHtml(filename)} -O2 -std=c++20 -o app.out && ./app.out</div>`);
+    async function executeMultiFileCpp(cppCode, filename, mode) {
+      const isC = mode === 'c';
+      appendTerminalLine(`<div class="text-sky-400/90 text-[11px]">$${isC ? ' gcc' : ' g++'} ${escapeHtml(filename)} -O2${isC ? '' : ' -std=c++20'} -o app.out && ./app.out</div>`);
       resetProgramInput();
 
       // Najpierw połącz wszystkie pliki #include "..." z projektu
@@ -2482,12 +2983,15 @@ button:hover { background: #0284c7; }`
 
       src = src
         .replace(/^\s*#include\s*<[^>]+>.*$/gm, '')
-        .replace(/^\s*using\s+namespace\s+std\s*;/gm, '');
+        .replace(/^\s*using\s+namespace\s+std\s*;/gm, '')
+        // Normalizuj typy C: unsigned int → int, long long → long
+        .replace(/\bunsigned\s+(int|long|short|char)\b/g, '$1')
+        .replace(/\blong\s+long\b/g, 'long');
 
-      // Mapa typów zmiennych — umożliwia konwersję cin >> na liczby (int/double/float/...)
+      // Mapa typów zmiennych — umożliwia konwersję cin >> / scanf na liczby (int/double/float/...)
       // Uwzględnia też deklaracje z przecinkami: int a, b;
       const varTypes = {};
-      src.replace(/\b(int|double|float|long|bool)\s+([a-zA-Z_]\w*(?:\s*,\s*[a-zA-Z_]\w*)*)\s*(?:=|;)/g, (m, type, names) => {
+      src.replace(/\b(int|double|float|long|bool|char)\s+([a-zA-Z_]\w*(?:\s*,\s*[a-zA-Z_]\w*)*)\s*(?:=|;)/g, (m, type, names) => {
         for (const n of names.split(',')) varTypes[n.trim()] = type;
         return m;
       });
@@ -2495,6 +2999,12 @@ button:hover { background: #0284c7; }`
         for (const n of names.split(',')) varTypes[n.trim()] = 'string';
         return m;
       });
+
+      // Tablice C: int a[10]; / char s[100] = "x"; / int a[3] = {1,2,3};
+      src = src.replace(/\b(int|long|double|float|char)\s+([a-zA-Z_]\w*)\s*\[[^\]]*\]\s*(=)?\s*/g, (m, type, name, eq) => {
+        return eq ? `let ${name} = ` : `let ${name} = [];`;
+      });
+      src = src.replace(/=\s*\{([^}]*)\}\s*;/g, (m, inner) => `= [${inner}];`);
 
       // Wyrażenie czytania jednego tokena (cin >> x)
       const readExpr = (name) => {
@@ -2539,15 +3049,47 @@ button:hover { background: #0284c7; }`
         return `__cout([${parts.join(', ')}]);`;
       });
 
+      // printf / puts / putchar / getchar (C i C++)
+      src = src.replace(/\bprintf\s*\(\s*([^;]*?)\s*\)\s*;/g, (_, inner) => `__vcodePrintf(${inner});`);
+      src = src.replace(/\bputs\s*\(\s*([^;]*?)\s*\)\s*;/g, (_, e) => `__cout([${e.trim()}, "\\n"]);`);
+      src = src.replace(/\bputchar\s*\(\s*([^;]*?)\s*\)\s*;/g, (_, e) => `__cout([String(${e.trim()}).charAt(0)]);`);
+      src = src.replace(/\bgetchar\s*\(\s*\)/g, "String(__vcodeReadToken() || '').charAt(0)");
+
+      // scanf("fmt", &x, &y, ...) — czytanie tokenów i konwersja według formatu
+      src = src.replace(/\bscanf\s*\(\s*("[^"]*")\s*(?:,\s*([^)]*?))?\s*\)\s*;/g, (_, fmtLiteral, rest) => {
+        const fmt = fmtLiteral.replace(/^"|"$/g, '');
+        const specs = (fmt.match(/%[-+ 0#]*\d*(?:\.\d+)?[diufFeEgGxocsp%]/g) || [])
+          .map(s => s.replace(/^%[-+ 0#]*\d*(?:\.\d+)?/, '%'));
+        const assigns = [];
+        if (rest) {
+          rest.split(',').map(s => s.trim()).filter(Boolean).forEach((v, i) => {
+            const m = v.match(/^&?\s*([a-zA-Z_]\w*)/);
+            if (!m) return;
+            const name = m[1];
+            const spec = specs[i] || '%s';
+            let type = varTypes[name];
+            if (!type) type = (spec === '%c') ? 'char'
+              : (spec === '%f' || spec === '%e' || spec === '%g') ? 'double'
+              : (spec === '%d' || spec === '%i' || spec === '%u' || spec === '%o' || spec === '%x') ? 'int'
+              : 'string';
+            assigns.push(`${name} = __vcodeScanfToken(${JSON.stringify(spec)}, ${JSON.stringify(type)});`);
+          });
+        }
+        if (assigns.length === 0 && specs.length > 0) {
+          assigns.push(specs.map(s => `__vcodeScanfToken(${JSON.stringify(s)}, "string");`).join(' '));
+        }
+        return assigns.join(' ');
+      });
+
       src = src
-        .replace(/\b(int|double|float|long|bool|string|void)\s+([a-zA-Z0-9_]+)\s*\(([^)]*)\)/g, (_, ret, name, args) => {
+        .replace(/\b(int|double|float|long|bool|string|char|void)\s+([a-zA-Z0-9_]+)\s*\(([^)]*)\)/g, (_, ret, name, args) => {
           const cleanArgs = args
             .split(',')
-            .map(a => a.trim().replace(/^(?:const\s+)?(?:int|double|float|long|bool|string)\s*&?\s*/, ''))
+            .map(a => a.trim().replace(/^(?:const\s+)?(?:void|int|double|float|long|bool|string|char)\s*&?\s*/, ''))
             .join(', ');
           return `function ${name}(${cleanArgs})`;
         })
-        .replace(/\b(?:int|double|float|long|bool|string|auto)\s+/g, 'let ');
+        .replace(/\b(?:int|double|float|long|bool|string|char|auto)\s+/g, 'let ');
 
       // Wynik cout gromadzimy w buforze runu — pokazujemy go dopiero po zakończeniu
       // programu (przy wielokrotnym uruchomieniu po kolejnych wprowadzeniach danych).
@@ -2566,6 +3108,25 @@ button:hover { background: #0284c7; }`
 
       const __cout = (items) => {
         for (const item of items) buffer += String(item);
+        if (buffer.includes('\n')) flushBuffer();
+      };
+
+      // printf(fmt, ...args) — formatowanie jak w C (%d, %s, %f, %c, %x, ...)
+      const __vcodePrintf = (fmt, ...args) => {
+        let out = String(fmt);
+        let ai = 0;
+        out = out.replace(/%[-+ 0#]*\d*(?:\.\d+)?[diufFeEgGxocsp]/g, (m) => {
+          const ch = m.charAt(m.length - 1);
+          if (ai >= args.length) return m;
+          const v = args[ai++];
+          if (ch === 'd' || ch === 'i' || ch === 'u') return String(Math.trunc(Number(v) || 0));
+          if (ch === 'o') return Math.trunc(Number(v) || 0).toString(8);
+          if (ch === 'x') return Math.trunc(Number(v) || 0).toString(16);
+          if (ch === 'f' || ch === 'e' || ch === 'g') return String(Number(v));
+          if (ch === 'c') return String(v).charAt(0);
+          return String(v);
+        });
+        buffer += out;
         if (buffer.includes('\n')) flushBuffer();
       };
 
@@ -2609,9 +3170,25 @@ button:hover { background: #0284c7; }`
           if (programInputEof) return null;
           throw { vcodeNeedInput: true, line: true };
         };
+        // scanf — czytanie jednego tokena z konwerterem według formatu
+        const __vcodeScanfToken = (spec, type) => {
+          const raw = __vcodeReadToken();
+          if (raw === null || raw === undefined) return null;
+          const ch = spec.charAt(spec.length - 1);
+          if (ch === 'c') return String(raw).charAt(0);
+          if (ch === 'd' || ch === 'i' || ch === 'u' || ch === 'o' || ch === 'x') {
+            const n = parseInt(raw, 10);
+            return Number.isNaN(n) ? raw : n;
+          }
+          if (ch === 'f' || ch === 'e' || ch === 'g') {
+            const n = parseFloat(raw);
+            return Number.isNaN(n) ? raw : n;
+          }
+          return raw;
+        };
         try {
-          const runner = new Function('__cout', '__vcodeConv', '__vcodeReadToken', '__vcodeReadLine', fullJs);
-          runner(__cout, __vcodeConv, __vcodeReadToken, __vcodeReadLine);
+          const runner = new Function('__cout', '__vcodePrintf', '__vcodeScanfToken', '__vcodeConv', '__vcodeReadToken', '__vcodeReadLine', fullJs);
+          runner(__cout, __vcodePrintf, __vcodeScanfToken, __vcodeConv, __vcodeReadToken, __vcodeReadLine);
           flushBuffer();
           runOutput.forEach(html => appendTerminalLine(html));
           break;
